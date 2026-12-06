@@ -114,25 +114,27 @@ public class ReviewScannerDAO {
      * (or on first assignment), so editing links/phone keeps the report history.
      */
     public void assign(long id, String businessName, String ownerPhone, Map<ReviewPlatform, String> links,
-                       boolean joinForm, String linkOrder, String wifiName, String wifiPassword) throws SQLException {
+                       boolean joinForm, String linkOrder, String wifiName, String wifiPassword,
+                       String phones) throws SQLException {
         String sql =
             "UPDATE review_scanners SET " +
             "  assigned_at = CASE WHEN assigned_at IS NULL OR business_name IS DISTINCT FROM ? " +
             "                     THEN " + NOW_IST + " ELSE assigned_at END, " +
             "  business_name = ?, owner_phone = ?, " +
-            "  google_review_url = ?, instagram_url = ?, facebook_url = ?, youtube_url = ?, whatsapp_url = ?, " +
-            "  join_form = ?, link_order = ?, wifi_name = ?, wifi_password = ? WHERE id = ?";
+            "  " + LINK_COLUMNS + ", " +
+            "  join_form = ?, link_order = ?, wifi_name = ?, wifi_password = ?, phones = ? WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, businessName);
             ps.setString(2, businessName);
             ps.setString(3, ownerPhone);
-            bindLinks(ps, 4, links);
-            ps.setBoolean(9, joinForm);
-            ps.setString(10, linkOrder);
-            ps.setString(11, wifiName);
-            ps.setString(12, wifiPassword);
-            ps.setLong(13, id);
+            int i = bindLinks(ps, 4, links);
+            ps.setBoolean(i++, joinForm);
+            ps.setString(i++, linkOrder);
+            ps.setString(i++, wifiName);
+            ps.setString(i++, wifiPassword);
+            ps.setString(i++, phones);
+            ps.setLong(i, id);
             ps.executeUpdate();
         }
     }
@@ -142,13 +144,13 @@ public class ReviewScannerDAO {
      * owner can never change someone else's sticker. Returns false if nothing was updated.
      */
     public boolean updateLinksForOwner(long id, long ownerId, Map<ReviewPlatform, String> links) throws SQLException {
-        String sql = "UPDATE review_scanners SET google_review_url = ?, instagram_url = ?, facebook_url = ?, " +
-                     "youtube_url = ?, whatsapp_url = ? WHERE id = ? AND owner_id = ? AND business_name IS NOT NULL";
+        String sql = "UPDATE review_scanners SET " + LINK_COLUMNS +
+                     " WHERE id = ? AND owner_id = ? AND business_name IS NOT NULL";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            bindLinks(ps, 1, links);
-            ps.setLong(6, id);
-            ps.setLong(7, ownerId);
+            int i = bindLinks(ps, 1, links);
+            ps.setLong(i++, id);
+            ps.setLong(i, ownerId);
             return ps.executeUpdate() == 1;
         }
     }
@@ -159,6 +161,18 @@ public class ReviewScannerDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, linkOrder);
+            ps.setLong(2, id);
+            ps.setLong(3, ownerId);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** The owner changing the call numbers on their own sticker. */
+    public boolean updatePhonesForOwner(long id, long ownerId, String phones) throws SQLException {
+        String sql = "UPDATE review_scanners SET phones = ? WHERE id = ? AND owner_id = ? AND business_name IS NOT NULL";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, phones);
             ps.setLong(2, id);
             ps.setLong(3, ownerId);
             return ps.executeUpdate() == 1;
@@ -209,6 +223,7 @@ public class ReviewScannerDAO {
     public void unassign(long id) throws SQLException {
         String sql = "UPDATE review_scanners SET business_name = NULL, owner_phone = NULL, " +
                      "google_review_url = NULL, instagram_url = NULL, facebook_url = NULL, youtube_url = NULL, whatsapp_url = NULL, " +
+                     "swiggy_url = NULL, zomato_url = NULL, ownly_url = NULL, phones = NULL, " +
                      "owner_id = NULL, assigned_at = NULL, is_active = 1, join_form = TRUE, " +
                      "stamp_allowed = FALSE, scratch_allowed = FALSE, geo_check = FALSE, shop_lat = NULL, shop_lng = NULL, " +
                      "link_order = NULL, wifi_name = NULL, wifi_password = NULL WHERE id = ?";
@@ -270,11 +285,21 @@ public class ReviewScannerDAO {
     /** Records a trip to one app. Every tap counts — clicks are not de-duplicated (scans still are). */
     /** A tap on the scan page's WiFi button (shown as "WiFi" in the owner's analytics). */
     public void recordWifiTap(long scannerId, String visitorHash) {
-        String sql = "INSERT INTO review_clicks (scanner_id, platform, visitor_hash) VALUES (?, 'WIFI', ?)";
+        recordTap(scannerId, "WIFI", visitorHash);
+    }
+
+    /** A tap on one of the call chips at the top of the scan page. */
+    public void recordCallTap(long scannerId, String visitorHash) {
+        recordTap(scannerId, "CALL", visitorHash);
+    }
+
+    private void recordTap(long scannerId, String kind, String visitorHash) {
+        String sql = "INSERT INTO review_clicks (scanner_id, platform, visitor_hash) VALUES (?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, scannerId);
-            ps.setString(2, visitorHash);
+            ps.setString(2, kind);
+            ps.setString(3, visitorHash);
             ps.executeUpdate();
         } catch (SQLException e) {
             // Non-critical, same as recordClick
@@ -370,7 +395,7 @@ public class ReviewScannerDAO {
         int[] daily  = new int[month.lengthOfMonth()];
         int[] dow    = new int[7];
         int[] blocks = new int[12];
-        int total = 0, previous = 0, wifiTaps = 0;
+        int total = 0, previous = 0, wifiTaps = 0, callTaps = 0;
         Map<ReviewPlatform, Integer> clicks = new EnumMap<>(ReviewPlatform.class);
 
         String scanSql =
@@ -409,6 +434,7 @@ public class ReviewScannerDAO {
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         if ("WIFI".equals(rs.getString("platform"))) { wifiTaps = rs.getInt("cnt"); continue; }
+                        if ("CALL".equals(rs.getString("platform"))) { callTaps = rs.getInt("cnt"); continue; }
                         ReviewPlatform p = platformOrNull(rs.getString("platform"));
                         if (p != null) clicks.put(p, rs.getInt("cnt"));
                     }
@@ -419,6 +445,7 @@ public class ReviewScannerDAO {
         String monthShort = month.getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
         ReviewAnalytics a = new ReviewAnalytics(total, previous, daily, dow, blocks, clicks, scanner, monthShort);
         a.setWifiTaps(wifiTaps);
+        a.setCallTaps(callTaps);
         return a;
     }
 
@@ -437,13 +464,19 @@ public class ReviewScannerDAO {
         return null;
     }
 
-    private static void bindLinks(PreparedStatement ps, int start, Map<ReviewPlatform, String> links)
+    /** "google_review_url = ?, ..." in the order bindLinks() fills them. */
+    private static final String LINK_COLUMNS =
+        "google_review_url = ?, instagram_url = ?, facebook_url = ?, youtube_url = ?, whatsapp_url = ?, " +
+        "swiggy_url = ?, zomato_url = ?, ownly_url = ?";
+
+    /** Binds every link column; returns the next parameter index. */
+    private static int bindLinks(PreparedStatement ps, int start, Map<ReviewPlatform, String> links)
             throws SQLException {
-        ps.setString(start,     links.get(ReviewPlatform.GOOGLE));
-        ps.setString(start + 1, links.get(ReviewPlatform.INSTAGRAM));
-        ps.setString(start + 2, links.get(ReviewPlatform.FACEBOOK));
-        ps.setString(start + 3, links.get(ReviewPlatform.YOUTUBE));
-        ps.setString(start + 4, links.get(ReviewPlatform.WHATSAPP));
+        ReviewPlatform[] order = { ReviewPlatform.GOOGLE, ReviewPlatform.INSTAGRAM, ReviewPlatform.FACEBOOK,
+                                   ReviewPlatform.YOUTUBE, ReviewPlatform.WHATSAPP, ReviewPlatform.SWIGGY,
+                                   ReviewPlatform.ZOMATO, ReviewPlatform.OWNLY };
+        for (ReviewPlatform p : order) ps.setString(start++, links.get(p));
+        return start;
     }
 
     /** scanner id, then "since assignment", then the [from, to) window. */
@@ -486,6 +519,10 @@ public class ReviewScannerDAO {
         s.setFacebookUrl(rs.getString("facebook_url"));
         s.setYoutubeUrl(rs.getString("youtube_url"));
         s.setWhatsappUrl(rs.getString("whatsapp_url"));
+        s.setLink(ReviewPlatform.SWIGGY, rs.getString("swiggy_url"));
+        s.setLink(ReviewPlatform.ZOMATO, rs.getString("zomato_url"));
+        s.setLink(ReviewPlatform.OWNLY,  rs.getString("ownly_url"));
+        s.setPhones(rs.getString("phones"));
         s.setLinkOrder(rs.getString("link_order"));
         s.setWifiName(rs.getString("wifi_name"));
         s.setWifiPassword(rs.getString("wifi_password"));

@@ -245,3 +245,14 @@ ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS wifi_password VARCHAR(64);
 ALTER TABLE review_clicks DROP CONSTRAINT IF EXISTS chk_review_clicks_platform;
 ALTER TABLE review_clicks ADD CONSTRAINT chk_review_clicks_platform
     CHECK (platform IN ('GOOGLE', 'INSTAGRAM', 'FACEBOOK', 'WHATSAPP', 'YOUTUBE', 'WIFI'));
+
+-- ── 14. Food apps + call buttons ─────────────────────────────────────────────
+-- Swiggy / Zomato / Ownly order links, and up to 5 shop numbers shown as "call" chips at the
+-- top of the scan page (comma-separated 10-digit numbers, e.g. '8369417677,2226781234').
+ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS swiggy_url VARCHAR(500);
+ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS zomato_url VARCHAR(500);
+ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS ownly_url  VARCHAR(500);
+ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS phones     VARCHAR(120);
+ALTER TABLE review_clicks DROP CONSTRAINT IF EXISTS chk_review_clicks_platform;
+ALTER TABLE review_clicks ADD CONSTRAINT chk_review_clicks_platform
+    CHECK (platform IN ('GOOGLE', 'INSTAGRAM', 'FACEBOOK', 'WHATSAPP', 'YOUTUBE', 'SWIGGY', 'ZOMATO', 'OWNLY', 'WIFI', 'CALL'));

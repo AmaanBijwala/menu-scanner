@@ -235,6 +235,10 @@
                             data-facebook="<c:out value="${s.linksByKey.facebook}"/>"
                             data-youtube="<c:out value="${s.linksByKey.youtube}"/>"
                             data-whatsapp="<c:out value="${s.linksByKey.whatsapp}"/>"
+                            data-swiggy="<c:out value="${s.linksByKey.swiggy}"/>"
+                            data-zomato="<c:out value="${s.linksByKey.zomato}"/>"
+                            data-ownly="<c:out value="${s.linksByKey.ownly}"/>"
+                            data-phones="<c:out value="${empty s.phones ? '' : s.phones}"/>"
                             data-owner-name="<c:out value="${empty s.ownerName ? '' : s.ownerName}"/>"
                             data-login="<c:out value="${empty s.loginPhone ? '' : s.loginPhone}"/>"
                             data-join="${s.assigned ? s.joinForm : true}"
@@ -355,6 +359,11 @@
                 <input type="text" name="ownerPhone" id="assignPhone" maxlength="15" inputmode="numeric" placeholder="10-digit number">
             </div>
 
+            <div class="section-title">Call numbers (top of the scan page)</div>
+            <div id="assignPhones"></div>
+            <button type="button" class="btn btn-xs btn-outline" onclick="addPhoneBox('assignPhones', '')" style="margin:-0.3rem 0 0.4rem">&#10133; Add number</button>
+            <div class="field-hint" style="margin:0 0 1rem">Shown as tap-to-call buttons at the top. Mobile or landline with STD code, up to 5.</div>
+
             <div class="section-title">Links</div>
             <div class="field-hint" style="margin:-0.3rem 0 0.8rem">Fill at least one. One link (and no join form) = the QR opens it directly. Otherwise customers get a page to choose.</div>
             <div class="field-hint" style="margin:-0.5rem 0 0.8rem">Use &uarr; &darr; to set the order on the scan page: the top one shows first.</div>
@@ -387,6 +396,18 @@
             <div class="form-group link-row" data-key="youtube">
                 <label><span class="link-pos"></span>YouTube <span class="link-move"><button type="button" onclick="moveLink(this,-1)" title="Move up">&uarr;</button><button type="button" onclick="moveLink(this,1)" title="Move down">&darr;</button></span></label>
                 <input type="text" name="youtube" id="assign-youtube" maxlength="500" placeholder="youtube.com/@channel">
+            </div>
+            <div class="form-group link-row" data-key="swiggy">
+                <label><span class="link-pos"></span>Swiggy <span class="link-move"><button type="button" onclick="moveLink(this,-1)" title="Move up">&uarr;</button><button type="button" onclick="moveLink(this,1)" title="Move down">&darr;</button></span></label>
+                <input type="text" name="swiggy" id="assign-swiggy" maxlength="500" placeholder="https://www.swiggy.com/city/mumbai/...">
+            </div>
+            <div class="form-group link-row" data-key="zomato">
+                <label><span class="link-pos"></span>Zomato <span class="link-move"><button type="button" onclick="moveLink(this,-1)" title="Move up">&uarr;</button><button type="button" onclick="moveLink(this,1)" title="Move down">&darr;</button></span></label>
+                <input type="text" name="zomato" id="assign-zomato" maxlength="500" placeholder="https://www.zomato.com/mumbai/.../order">
+            </div>
+            <div class="form-group link-row" data-key="ownly">
+                <label><span class="link-pos"></span>Ownly <span class="link-move"><button type="button" onclick="moveLink(this,-1)" title="Move up">&uarr;</button><button type="button" onclick="moveLink(this,1)" title="Move down">&darr;</button></span></label>
+                <input type="text" name="ownly" id="assign-ownly" maxlength="500" placeholder="Ownly / Rapido share link">
             </div>
             <div class="form-group link-row" data-key="wifi">
                 <label><span class="link-pos"></span>Free WiFi <span class="link-move"><button type="button" onclick="moveLink(this,-1)" title="Move up">&uarr;</button><button type="button" onclick="moveLink(this,1)" title="Move down">&darr;</button></span></label>
@@ -497,11 +518,15 @@ function openAssignModal(row) {
     document.getElementById('assignSticker').textContent = row.dataset.sticker;
     document.getElementById('assignName').value        = row.dataset.name;
     document.getElementById('assignPhone').value       = row.dataset.phone;
-    ['google', 'instagram', 'facebook', 'whatsapp', 'youtube'].forEach(function (k) {
+    var pb = document.getElementById('assignPhones');
+    pb.innerHTML = '';
+    (row.dataset.phones || '').split(',').filter(Boolean).forEach(function (p) { addPhoneBox('assignPhones', p); });
+    if (!pb.children.length) addPhoneBox('assignPhones', '');
+    ['google', 'instagram', 'facebook', 'whatsapp', 'youtube', 'swiggy', 'zomato', 'ownly'].forEach(function (k) {
         document.getElementById('assign-' + k).value = row.dataset[k] || '';
     });
     var box = document.getElementById('assignLinks');
-    (row.dataset.order || 'vip,google,instagram,facebook,whatsapp,youtube,wifi').split(',').forEach(function (k) {
+    (row.dataset.order || 'vip,google,instagram,facebook,whatsapp,youtube,swiggy,zomato,ownly,wifi').split(',').forEach(function (k) {
         var el = box.querySelector('.link-row[data-key="' + k + '"]');
         if (el) box.appendChild(el);                 // appending in order = sorting
     });
@@ -516,6 +541,18 @@ function openAssignModal(row) {
         ? 'leave empty to keep the current password'
         : 'min 6 characters (leave empty for no login)';
     openModal('assignModal');
+}
+
+/* "+ Add number": one more call-number box (max 5) */
+function addPhoneBox(boxId, value) {
+    var box = document.getElementById(boxId);
+    if (box.children.length >= 5) return;
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:0.4rem;margin-bottom:0.4rem';
+    row.innerHTML = '<input type="tel" name="callPhone" maxlength="16" inputmode="tel" placeholder="e.g. 98765 43210" style="flex:1">'
+        + '<button type="button" class="btn btn-xs btn-outline" title="Remove" onclick="this.parentNode.remove()">&#10005;</button>';
+    row.querySelector('input').value = value || '';
+    box.appendChild(row);
 }
 
 /* Link order on the scan page: rows are moved in the DOM, the order is sent as "google,instagram,..." */

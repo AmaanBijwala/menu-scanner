@@ -22,6 +22,9 @@
             --fb: linear-gradient(135deg, #1877F2, #0a5bd3);
             --yt: linear-gradient(135deg, #ff2a2a, #c4000a);
             --wa: linear-gradient(135deg, #25D366, #128C7E);
+            --swiggy: linear-gradient(135deg, #fc8019, #ff5a1f);
+            --zomato: linear-gradient(135deg, #e23744, #c41e3a);
+            --ownly:  linear-gradient(135deg, #12a150, #0b7a3b);
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body { margin: 0; }
@@ -143,6 +146,20 @@
         @keyframes igShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
         .app.facebook  { background: var(--fb); --shadow: rgba(24, 119, 242, .55); }
         .app.youtube   { background: var(--yt); --shadow: rgba(220, 0, 20, .5); }
+        .app.swiggy    { background: var(--swiggy); --shadow: rgba(252, 128, 25, .55); }
+        .app.zomato    { background: var(--zomato); --shadow: rgba(226, 55, 68, .55); }
+        .app.ownly     { background: var(--ownly);  --shadow: rgba(18, 161, 80, .55); }
+
+        /* Call chips at the very top (shop numbers) */
+        .topbar { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0 0 1.1rem; animation: up .6s .1s both; }
+        .call { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .9rem .45rem .45rem; border-radius: 999px;
+                background: #fff; color: var(--ink); text-decoration: none; font-weight: 700; font-size: .9rem;
+                box-shadow: 0 6px 16px -8px rgba(29,27,47,.45); border: 1px solid rgba(29,27,47,.08); transition: transform .15s; }
+        .call:active { transform: scale(.96); }
+        .call .ring { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+                      background: linear-gradient(135deg, #22c55e, #16a34a); }
+        .call svg { width: 15px; height: 15px; animation: wiggle 2.4s ease-in-out infinite; }
+        @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 84% { transform: rotate(-14deg); } 88% { transform: rotate(14deg); } 92% { transform: rotate(-10deg); } 96% { transform: rotate(8deg); } }
         .app.whatsapp  { background: var(--wa); --shadow: rgba(18, 140, 126, .55); }
         .app.wifi      { background: linear-gradient(120deg, #0284c7, #0ea5e9 60%, #22d3ee); --shadow: rgba(2, 132, 199, .55);
                          width: 100%; border: 0; font: inherit; cursor: pointer; }
@@ -321,6 +338,20 @@
 <div class="floaters" aria-hidden="true" id="floaters"></div>
 
 <main class="card">
+    <c:if test="${not empty scanner.phoneList}">
+    <div class="topbar">
+        <c:forEach var="ph" items="${scanner.phoneList}">
+            <a class="call" href="tel:+91${ph}" data-count="${goBase}call${preview ? '?preview=1' : ''}"><span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><c:choose><c:when test="${fn:startsWith(ph, '6') or fn:startsWith(ph, '7') or fn:startsWith(ph, '8') or fn:startsWith(ph, '9')}">${fn:substring(ph, 0, 5)} ${fn:substring(ph, 5, 10)}</c:when><c:otherwise>0${ph}</c:otherwise></c:choose></a>
+        </c:forEach>
+    </div>
+    <script>
+    document.querySelectorAll('.call[data-count]').forEach(function (a) {
+        a.addEventListener('click', function () {          // count the tap; the phone dials on its own
+            try { fetch(a.dataset.count, { keepalive: true }); } catch (e) {}
+        });
+    });
+    </script>
+    </c:if>
     <div class="avatar" aria-hidden="true">
         <div class="in"><span><c:out value="${fn:toUpperCase(fn:substring(fn:trim(scanner.businessName), 0, 1))}"/></span></div>
         <span class="wave">&#128075;</span>
@@ -362,6 +393,8 @@
                         <c:when test="${p.key eq 'facebook'}"><small>Join our community</small></c:when>
                         <c:when test="${p.key eq 'whatsapp'}"><small>Get updates straight on WhatsApp</small></c:when>
                         <c:when test="${p.key eq 'youtube'}"><small>Watch our videos</small></c:when>
+                        <c:when test="${p.key eq 'swiggy' or p.key eq 'zomato'}"><small>Fast home delivery</small></c:when>
+                        <c:when test="${p.key eq 'ownly'}"><small>Order direct from us</small></c:when>
                     </c:choose>
                 </span>
                 <span class="arrow" aria-hidden="true">&#10140;</span>

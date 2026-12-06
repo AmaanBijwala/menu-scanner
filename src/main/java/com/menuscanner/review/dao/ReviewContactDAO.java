@@ -54,6 +54,68 @@ public class ReviewContactDAO {
         }
     }
 
+    /**
+     * Bulk upload from the owner's Excel/CSV, in one transaction. A phone already on this sticker
+     * is left untouched (the customer's own details win). Returns how many were new.
+     */
+    public int addAllByOwner(long scannerId, List<ReviewContact> rows) throws SQLException {
+        String sql = "INSERT INTO review_contacts (scanner_id, name, age, gender, phone, consent_whatsapp) " +
+                     "VALUES (?, ?, ?, ?, ?, TRUE) ON CONFLICT (scanner_id, phone) DO NOTHING";
+        int added = 0;
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                for (ReviewContact c : rows) {
+                    ps.setLong(1, scannerId);
+                    ps.setString(2, c.getName());
+                    if (c.getAge() == null) ps.setNull(3, Types.SMALLINT); else ps.setInt(3, c.getAge());
+                    ps.setString(4, c.getGender());
+                    ps.setString(5, c.getPhone());
+                    added += ps.executeUpdate();
+                }
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+        return added;
+    }
+
+    /**
+     * Owner edits one customer. The join on owner_id means an owner can only change customers of
+     * their own stickers. Returns false if no such customer; throws on a duplicate phone (23505).
+     */
+    public boolean updateByOwner(long contactId, long ownerId, String name, String phone,
+                                 Integer age, String gender) throws SQLException {
+        String sql = "UPDATE review_contacts c SET name = ?, phone = ?, age = ?, gender = ?, updated_at = " + NOW_IST + " " +
+                     "FROM review_scanners s WHERE c.id = ? AND s.id = c.scanner_id AND s.owner_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, phone);
+            if (age == null) ps.setNull(3, Types.SMALLINT); else ps.setInt(3, age);
+            ps.setString(4, gender);
+            ps.setLong(5, contactId);
+            ps.setLong(6, ownerId);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** Owner removes one customer from their VIP Club. */
+    public boolean deleteByOwner(long contactId, long ownerId) throws SQLException {
+        String sql = "DELETE FROM review_contacts c USING review_scanners s " +
+                     "WHERE c.id = ? AND s.id = c.scanner_id AND s.owner_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, contactId);
+            ps.setLong(2, ownerId);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     /** The current business's customers, newest first (sign-ups from a previous business never show). */
     public List<ReviewContact> findForScanner(ReviewScanner scanner) throws SQLException {
         String sql = "SELECT * FROM review_contacts WHERE scanner_id = ? AND created_at >= ? ORDER BY created_at DESC";

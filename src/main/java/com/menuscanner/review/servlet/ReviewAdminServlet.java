@@ -134,8 +134,15 @@ public class ReviewAdminServlet extends HttpServlet {
                         return;
                     }
                     if (wifiName == null) wifiPass = null;
+                    String callPhones;
+                    try {
+                        callPhones = com.menuscanner.review.VipFields.callPhones(req.getParameterValues("callPhone"));
+                    } catch (IllegalArgumentException e) {
+                        resp.sendRedirect(redirect + "?error=" + encode(e.getMessage()));
+                        return;
+                    }
                     if (links.isEmpty() && !joinForm && wifiName == null) {
-                        resp.sendRedirect(redirect + "?error=" + encode("Add at least one link (Google, Instagram, Facebook or YouTube), the WiFi, or switch on the VIP Club form"));
+                        resp.sendRedirect(redirect + "?error=" + encode("Add at least one link (Google, Instagram, Swiggy...), the WiFi, or switch on the VIP Club form"));
                         return;
                     }
 
@@ -151,7 +158,7 @@ public class ReviewAdminServlet extends HttpServlet {
 
                     ReviewScanner before = scannerDAO.findById(id);
                     scannerDAO.assign(id, name, phone, links, joinForm, parseLinkOrder(req.getParameter("linkOrder")),
-                                      wifiName, wifiPass);
+                                      wifiName, wifiPass, callPhones);
 
                     String note = "";
                     if (wantsLogin) {

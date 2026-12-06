@@ -2,6 +2,7 @@ package com.menuscanner.review.servlet;
 
 import com.menuscanner.review.ReviewConfig;
 import com.menuscanner.review.ReviewReportText;
+import com.menuscanner.review.VipFields;
 import com.menuscanner.review.dao.ReviewBroadcastDAO;
 import com.menuscanner.review.dao.ReviewContactDAO;
 import com.menuscanner.review.dao.ReviewOwnerDAO;
@@ -224,6 +225,39 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                 return;
             }
 
+            if ("editContact".equals(action) || "deleteContact".equals(action)) {
+                String vipBack = back.replace("tab=links", "tab=customers");
+                long contactId = Long.parseLong(req.getParameter("contact"));
+                if ("deleteContact".equals(action)) {
+                    boolean ok = contactDAO.deleteByOwner(contactId, ownerId);
+                    resp.sendRedirect(vipBack + (ok ? "&vipDeleted=1" : "&vipError=" + encode("That customer was not found.")));
+                    return;
+                }
+                String name, phone, gender;
+                Integer age;
+                try {
+                    name   = VipFields.name(req.getParameter("name"));
+                    phone  = VipFields.phone(req.getParameter("phone"));
+                    gender = VipFields.gender(req.getParameter("gender"));
+                    age    = VipFields.age(req.getParameter("age"));
+                } catch (IllegalArgumentException e) {
+                    resp.sendRedirect(vipBack + "&vipError=" + encode(e.getMessage() + "."));
+                    return;
+                }
+                boolean ok;
+                try {
+                    ok = contactDAO.updateByOwner(contactId, ownerId, name, phone, age, gender);
+                } catch (SQLException e) {
+                    if ("23505".equals(e.getSQLState())) {         // that phone is already another member
+                        resp.sendRedirect(vipBack + "&vipError=" + encode("+91 " + phone + " is already in your VIP Club."));
+                        return;
+                    }
+                    throw e;
+                }
+                resp.sendRedirect(vipBack + (ok ? "&vipSaved=1" : "&vipError=" + encode("That customer was not found.")));
+                return;
+            }
+
             if ("saveLinks".equals(action)) {
                 long id = Long.parseLong(scanner);
                 Map<ReviewPlatform, String> links = new EnumMap<>(ReviewPlatform.class);
@@ -244,13 +278,21 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                     return;
                 }
                 if (wifiName == null) wifiPass = null;
+                String callPhones;
+                try {
+                    callPhones = VipFields.callPhones(req.getParameterValues("callPhone"));
+                } catch (IllegalArgumentException e) {
+                    resp.sendRedirect(back + "&error=" + encode(e.getMessage()));
+                    return;
+                }
                 ReviewScanner target = scannerDAO.findById(id);
                 if (links.isEmpty() && wifiName == null && (target == null || !target.isJoinForm())) {
                     resp.sendRedirect(back + "&error=" + encode("Keep at least one link, otherwise the QR has nowhere to go."));
                     return;
                 }
                 boolean ok = scannerDAO.updateLinksForOwner(id, ownerId, links)
-                          && scannerDAO.updateWifiForOwner(id, ownerId, wifiName, wifiPass);
+                          && scannerDAO.updateWifiForOwner(id, ownerId, wifiName, wifiPass)
+                          && scannerDAO.updatePhonesForOwner(id, ownerId, callPhones);
                 String order = req.getParameter("linkOrder");
                 if (ok && order != null && !order.isBlank()) {
                     ok = scannerDAO.updateLinkOrderForOwner(id, ownerId, ReviewAdminServlet.parseLinkOrder(order));

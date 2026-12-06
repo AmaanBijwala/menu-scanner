@@ -20,6 +20,10 @@ public class ReviewScanner {
     private String    facebookUrl;
     private String    youtubeUrl;
     private String    whatsappUrl;     // WhatsApp Channel link
+    private String    swiggyUrl;
+    private String    zomatoUrl;
+    private String    ownlyUrl;
+    private String    phones;          // shop numbers for the call chips, "8369417677,2226781234"
     private Long      ownerId;
     private String    ownerName;       // the owner login's name, if set
     private String    loginPhone;      // the owner login's phone, if a login exists
@@ -130,6 +134,18 @@ public class ReviewScanner {
         return String.join(",", orderNames(linkOrder)).toLowerCase(java.util.Locale.ROOT);
     }
 
+    /** The shop's numbers for the call chips at the top of the scan page (10 digits each). */
+    public List<String> getPhoneList() {
+        List<String> list = new ArrayList<>();
+        if (phones != null) {
+            for (String p : phones.split(",")) if (p.trim().matches("\\d{10}")) list.add(p.trim());
+        }
+        return list;
+    }
+
+    public String getPhones()                   { return phones; }
+    public void setPhones(String p)             { this.phones = p; }
+
     public boolean isHasWifi()                  { return notBlank(wifiName); }
     public String getWifiName()                 { return wifiName; }
     public void setWifiName(String n)           { this.wifiName = n; }
@@ -150,6 +166,9 @@ public class ReviewScanner {
             case FACEBOOK  -> facebookUrl;
             case WHATSAPP  -> whatsappUrl;
             case YOUTUBE   -> youtubeUrl;
+            case SWIGGY    -> swiggyUrl;
+            case ZOMATO    -> zomatoUrl;
+            case OWNLY     -> ownlyUrl;
         };
     }
 
@@ -160,6 +179,9 @@ public class ReviewScanner {
             case FACEBOOK  -> facebookUrl     = url;
             case WHATSAPP  -> whatsappUrl     = url;
             case YOUTUBE   -> youtubeUrl      = url;
+            case SWIGGY    -> swiggyUrl       = url;
+            case ZOMATO    -> zomatoUrl       = url;
+            case OWNLY     -> ownlyUrl        = url;
         }
     }
 

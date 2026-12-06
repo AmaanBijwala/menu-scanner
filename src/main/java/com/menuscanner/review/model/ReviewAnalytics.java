@@ -121,6 +121,9 @@ public class ReviewAnalytics {
     public AppRow getTopApp()           { return topApp; }
     public int getWifiTaps()            { return wifiTaps; }
     public void setWifiTaps(int n)      { this.wifiTaps = n; }
+    private int callTaps;      // taps on the call chips
+    public int getCallTaps()            { return callTaps; }
+    public void setCallTaps(int n)      { this.callTaps = n; }
 
     private static int max(int[] a)     { int m = 0; for (int v : a) m = Math.max(m, v); return m; }
 

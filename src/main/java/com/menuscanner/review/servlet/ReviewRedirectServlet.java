@@ -103,6 +103,11 @@ public class ReviewRedirectServlet extends HttpServlet {
             String hash = count ? visitorHash(req.getRemoteAddr(), ua) : null;
             Map<ReviewPlatform, String> links = scanner.getLinks();
 
+            if ("call".equals(platformKey)) {                // call chip: the phone dials itself, we only count
+                if (count && !scanner.getPhoneList().isEmpty()) scannerDAO.recordCallTap(scanner.getId(), hash);
+                resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                return;
+            }
             if ("wifi".equals(platformKey)) {                // WiFi button: the page shows the details, we only count
                 if (count && scanner.isHasWifi()) scannerDAO.recordWifiTap(scanner.getId(), hash);
                 resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
@@ -127,7 +132,8 @@ public class ReviewRedirectServlet extends HttpServlet {
                 getServletContext().log("Rewards lookup failed for " + code, e);
                 rewards = RewardsState.none();
             }
-            if (links.size() == 1 && !scanner.isJoinForm() && !rewards.isAny() && !scanner.isHasWifi()) {   // nothing to choose — go straight there
+            if (links.size() == 1 && !scanner.isJoinForm() && !rewards.isAny() && !scanner.isHasWifi()
+                    && scanner.getPhoneList().isEmpty()) {   // nothing to choose — go straight there
                 Map.Entry<ReviewPlatform, String> only = links.entrySet().iterator().next();
                 if (count) scannerDAO.recordClick(scanner.getId(), only.getKey(), hash);
                 resp.sendRedirect(only.getValue());

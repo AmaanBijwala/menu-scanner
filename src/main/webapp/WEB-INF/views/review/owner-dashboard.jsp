@@ -183,7 +183,22 @@
         .sel-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .75rem; font-size: .85rem; color: var(--on-surface-muted); }
         .sel-bar .btn:disabled { opacity: .45; cursor: not-allowed; }
         .add-vip { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem .75rem; align-items: end; padding: .9rem; margin: .5rem 0 1rem; border-radius: .8rem; background: var(--surface-container-low); border: 1px dashed var(--line); }
-        .add-vip[hidden], .panel[hidden] { display: none; }
+        .add-vip[hidden], .panel[hidden], .vip-upload[hidden] { display: none; }
+        .vip-upload { padding: .9rem; margin: .5rem 0 1rem; border-radius: .8rem; background: var(--surface-container-low); border: 1px dashed var(--line); }
+        .vip-upload .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+        .vip-upload input[type=file] { flex: 1; min-width: 200px; font-size: .85rem; }
+        .up-result { margin-top: .8rem; font-size: .85rem; }
+        .up-result ul { margin: .4rem 0 0; padding-left: 1.1rem; max-height: 220px; overflow-y: auto; color: var(--on-surface-muted); }
+        table.contacts td.act { text-align: right; }
+        table.contacts td.act form { display: inline; }
+        .icon-btn { border: 1px solid var(--line); background: transparent; color: var(--on-surface); border-radius: 8px;
+                    padding: .3rem .55rem; font-size: .8rem; cursor: pointer; }
+        .icon-btn.del { color: #f87171; }
+        dialog.vip-edit { border: 0; border-radius: 1rem; padding: 1.2rem; width: min(420px, calc(100vw - 32px));
+                          background: var(--surface-container, #1f1f23); color: var(--on-surface); }
+        dialog.vip-edit::backdrop { background: rgba(0,0,0,.55); }
+        dialog.vip-edit .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+        dialog.vip-edit select { width: 100%; padding: .6rem; border-radius: .6rem; background: var(--surface-container-lowest); color: var(--on-surface); border: 1px solid var(--line); }
         .add-vip .form-group { margin: 0; }
         .wa-bubble { margin-top: .35rem; padding: .7rem .85rem; border-radius: .2rem .9rem .9rem .9rem; background: #dcf8c6; color: #111; font-size: .88rem; line-height: 1.45; word-break: break-word; max-width: 420px; }
         #msgPreview { white-space: pre-wrap; }
@@ -302,13 +317,16 @@
         </div>
 
         <c:if test="${param.vipAdded eq '1'}"><div class="alert alert-success">Customer added to your VIP Club.</div></c:if>
+        <c:if test="${param.vipSaved eq '1'}"><div class="alert alert-success">Customer details saved.</div></c:if>
+        <c:if test="${param.vipDeleted eq '1'}"><div class="alert alert-success">Customer removed from your VIP Club.</div></c:if>
         <c:if test="${not empty param.vipError}"><div class="alert alert-error"><c:out value="${param.vipError}"/></div></c:if>
 
         <div class="panel" id="vipList">
             <div class="row-between" style="margin-bottom:.35rem">
                 <h2>Your VIP Club list</h2>
                 <div class="btns" style="margin-top:0">
-                    <c:if test="${not adminView}"><button type="button" class="btn btn-primary" onclick="toggleAddVip()">&#10133; Add VIP</button></c:if>
+                    <c:if test="${not adminView}"><button type="button" class="btn btn-primary" onclick="toggleAddVip()">&#10133; Add VIP</button>
+                    <button type="button" class="btn btn-outline" onclick="toggleUpload()">&#11014; Upload Excel / CSV</button></c:if>
                     <c:if test="${not empty contacts}">
                         <a class="btn btn-outline" href="${dash}?tab=customers&${selfQs}&export=csv">&#11015; Download Excel (CSV)</a>
                     </c:if>
@@ -323,6 +341,18 @@
                 <button type="submit" class="btn btn-primary">Save</button>
                 <p class="hint" style="grid-column:1/-1;margin:0">Only add customers who agreed to get offers on WhatsApp.</p>
             </form>
+            <div id="vipUpload" class="vip-upload" hidden>
+                <p class="hint" style="margin:0 0 .6rem">Upload many customers at once. The first row must have the column names
+                    <b style="color:var(--on-surface)">Name</b> and <b style="color:var(--on-surface)">Number</b> (required),
+                    <b style="color:var(--on-surface)">Gender</b> and <b style="color:var(--on-surface)">Age</b> (optional).
+                    <a href="${ctx}/review/vip-upload?sample=1">&#11015; Download sample</a></p>
+                <div class="row">
+                    <input type="file" id="vipFile" accept=".xlsx,.xls,.csv">
+                    <button type="button" class="btn btn-primary" id="vipUpBtn" onclick="uploadVip(${current.id})">Upload</button>
+                </div>
+                <div class="up-result" id="vipUpResult" hidden></div>
+                <p class="hint" style="margin:.6rem 0 0">Numbers already in your list are kept as they are. Only add customers who agreed to get offers on WhatsApp.</p>
+            </div>
             </c:if>
             <p class="hint">
                 <c:choose>
@@ -346,7 +376,7 @@
                     </c:if>
                     <div class="tbl-wrap">
                         <table class="contacts">
-                            <thead><tr><c:if test="${not adminView}"><th class="ck"><input type="checkbox" id="selAll" aria-label="Select all" onchange="selectAll(this.checked)"></th></c:if><th>Name</th><th>Age</th><th>Gender</th><th>WhatsApp</th><th>Joined</th></tr></thead>
+                            <thead><tr><c:if test="${not adminView}"><th class="ck"><input type="checkbox" id="selAll" aria-label="Select all" onchange="selectAll(this.checked)"></th></c:if><th>Name</th><th>Age</th><th>Gender</th><th>WhatsApp</th><th>Joined</th><c:if test="${not adminView}"><th></th></c:if></tr></thead>
                             <tbody>
                             <c:forEach var="m" items="${contacts}">
                                 <tr>
@@ -360,6 +390,19 @@
                                         <c:otherwise><a href="https://wa.me/91${m.phone}" target="_blank" rel="noopener">+91 ${m.phone}</a></c:otherwise>
                                     </c:choose></td>
                                     <td class="when"><fmt:formatDate value="${m.createdAt}" pattern="dd MMM, hh:mm a"/></td>
+                                    <c:if test="${not adminView}"><td class="act">
+                                        <button type="button" class="icon-btn" title="Edit"
+                                                data-id="${m.id}" data-name="<c:out value='${m.name}'/>" data-phone="${m.phone}"
+                                                data-age="${m.age}" data-gender="<c:out value='${m.gender}'/>"
+                                                onclick="editVip(this)">&#9998; Edit</button>
+                                        <form method="post" action="${ctx}/review/dashboard"
+                                              onsubmit="return confirm('Remove ' + this.dataset.name + ' from your VIP Club?')" data-name="<c:out value='${m.name}'/>">
+                                            <input type="hidden" name="action" value="deleteContact">
+                                            <input type="hidden" name="scanner" value="${current.id}">
+                                            <input type="hidden" name="contact" value="${m.id}">
+                                            <button type="submit" class="icon-btn del" title="Delete">&#128465;</button>
+                                        </form>
+                                    </td></c:if>
                                 </tr>
                             </c:forEach>
                             </tbody>
@@ -392,6 +435,26 @@
         </c:if>
 
         <c:if test="${not adminView}">
+        <dialog class="vip-edit" id="vipEdit">
+            <form method="post" action="${ctx}/review/dashboard">
+                <h2 style="margin-top:0">Edit customer</h2>
+                <input type="hidden" name="action" value="editContact">
+                <input type="hidden" name="scanner" value="${current.id}">
+                <input type="hidden" name="contact" id="veId">
+                <div class="form-group"><label for="veName">Name *</label><input type="text" id="veName" name="name" required minlength="2" maxlength="100"></div>
+                <div class="form-group"><label for="vePhone">WhatsApp number *</label><input type="tel" id="vePhone" name="phone" required inputmode="numeric" placeholder="10-digit mobile"></div>
+                <div class="two-col">
+                    <div class="form-group"><label for="veAge">Age</label><input type="number" id="veAge" name="age" min="5" max="110"></div>
+                    <div class="form-group"><label for="veGender">Gender</label>
+                        <select id="veGender" name="gender"><option value="">&mdash;</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+                </div>
+                <div class="btns">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('vipEdit').close()">Cancel</button>
+                </div>
+            </form>
+        </dialog>
+
         <%-- Step 2: write the offer --%>
         <div class="panel" id="vipCompose" hidden>
             <h2>Write your offer</h2>
@@ -525,6 +588,9 @@
                     </div>
                 </c:forEach>
             </div>
+            <c:if test="${not empty current.phoneList or a.callTaps > 0}">
+                <p class="hint" style="margin:.8rem 0 0">&#128222; Call buttons tapped <b style="color:var(--on-surface)">${a.callTaps}</b> time${a.callTaps == 1 ? '' : 's'} this month.</p>
+            </c:if>
             <c:if test="${current.hasWifi or a.wifiTaps > 0}">
                 <p class="hint" style="margin:.8rem 0 0">&#128246; WiFi details opened <b style="color:var(--on-surface)">${a.wifiTaps}</b> time${a.wifiTaps == 1 ? '' : 's'} this month.</p>
             </c:if>
@@ -810,14 +876,17 @@
                         <label for="f-${p.key}"><c:out value="${p.label}"/><c:if test="${p.key eq 'google'}"> review link</c:if></label>
                         <input type="${p.key eq 'instagram' ? 'text' : 'url'}" id="f-${p.key}" name="${p.key}" maxlength="500"
                                value="<c:out value="${current.linksByKey[p.key]}"/>"
-                               placeholder="${p.key eq 'google' ? 'https://g.page/r/.../review' : (p.key eq 'instagram' ? '@yourpage or instagram.com/yourpage' : (p.key eq 'facebook' ? 'facebook.com/yourpage' : (p.key eq 'whatsapp' ? 'https://whatsapp.com/channel/...' : 'youtube.com/@yourchannel')))}">
+                               placeholder="<c:out value="${p.placeholder}"/>">
                         <div class="fh">
                             <c:choose>
                                 <c:when test="${p.key eq 'google'}">Google Business Profile &rarr; <b>Ask for reviews</b> &rarr; copy link. It opens the "write a review" box directly.</c:when>
                                 <c:when test="${p.key eq 'instagram'}">Your Instagram username or profile link.</c:when>
                                 <c:when test="${p.key eq 'facebook'}">Your Facebook page link.</c:when>
                                 <c:when test="${p.key eq 'whatsapp'}">WhatsApp &rarr; Updates &rarr; your channel &rarr; <b>Share</b> &rarr; copy link.</c:when>
-                                <c:otherwise>Your YouTube channel link.</c:otherwise>
+                                <c:when test="${p.key eq 'youtube'}">Your YouTube channel link.</c:when>
+                                <c:when test="${p.key eq 'swiggy'}">Open your restaurant on Swiggy &rarr; <b>Share</b> &rarr; copy link.</c:when>
+                                <c:when test="${p.key eq 'zomato'}">Open your restaurant on Zomato &rarr; <b>Share</b> &rarr; copy link.</c:when>
+                                <c:otherwise>Your restaurant's link on Ownly (Rapido app &rarr; Share).</c:otherwise>
                             </c:choose>
                         </div>
                     </div>
@@ -834,6 +903,18 @@
                     </div>
                     <div class="fh">Customers see the name and password with a Copy button. Use your <b>guest</b> WiFi. Leave the name empty to hide the WiFi button.</div>
                 </div>
+
+                <h2 style="margin-top:1.4rem">Call numbers</h2>
+                <p class="hint">Shown as tap-to-call buttons at the top of your scan page. Mobile or landline with STD code, up to 5.</p>
+                <div id="ownerPhones">
+                    <c:forEach var="ph" items="${current.phoneList}">
+                        <div style="display:flex;gap:.4rem;margin-bottom:.4rem">
+                            <input type="tel" name="callPhone" maxlength="16" inputmode="tel" value="${ph}" style="flex:1">
+                            <button type="button" class="btn btn-outline" title="Remove" onclick="this.parentNode.remove()">&#10005;</button>
+                        </div>
+                    </c:forEach>
+                </div>
+                <c:if test="${not adminView}"><button type="button" class="btn btn-outline" onclick="addOwnerPhone()">&#10133; Add number</button></c:if>
 
                 <h2 style="margin-top:1.4rem">Button order</h2>
                 <p class="hint">Use &uarr; &darr; to choose what customers see first on your scan page. Faded ones are not set up, so they don't show.</p>
@@ -884,6 +965,17 @@
 
 <script>
 /* Button order on the scan page (Links tab): rows move in the list, the order goes in #linkOrder */
+function addOwnerPhone() {
+    var box = document.getElementById('ownerPhones');
+    if (box.children.length >= 5) return;
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:.4rem;margin-bottom:.4rem';
+    row.innerHTML = '<input type="tel" name="callPhone" maxlength="16" inputmode="tel" placeholder="e.g. 98765 43210" style="flex:1">'
+        + '<button type="button" class="btn btn-outline" title="Remove" onclick="this.parentNode.remove()">&#10005;</button>';
+    box.appendChild(row);
+    row.querySelector('input').focus();
+}
+
 function moveOrd(btn, dir) {
     var li = btn.closest('li'), list = li.parentNode;
     if (dir < 0 && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
@@ -921,6 +1013,51 @@ function toggleAddVip() {
     var f = document.getElementById('addVip');
     f.hidden = !f.hidden;
     if (!f.hidden) document.getElementById('vipName').focus();
+}
+
+function toggleUpload() {
+    var u = document.getElementById('vipUpload');
+    u.hidden = !u.hidden;
+}
+
+function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+/* Bulk upload: good rows are saved, bad rows are listed with their row number */
+function uploadVip(scannerId) {
+    var f = document.getElementById('vipFile').files[0], out = document.getElementById('vipUpResult'),
+        btn = document.getElementById('vipUpBtn');
+    out.hidden = false;
+    if (!f) { out.innerHTML = '<div class="alert alert-error">Please choose a file.</div>'; return; }
+    var fd = new FormData();
+    fd.append('scanner', scannerId);
+    fd.append('file', f);
+    btn.disabled = true; btn.textContent = 'Uploading...';
+    fetch('${ctx}/review/vip-upload', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+            if (r.error) { out.innerHTML = '<div class="alert alert-error">' + esc(r.error) + '</div>'; return; }
+            var html = '<div class="alert ' + (r.added > 0 ? 'alert-success' : 'alert-error') + '">'
+                + '<b>' + r.added + '</b> new customer' + (r.added === 1 ? '' : 's') + ' added'
+                + (r.existing ? ', ' + r.existing + ' already in your list' : '')
+                + (r.errors.length ? ', <b>' + r.errors.length + '</b> row' + (r.errors.length === 1 ? '' : 's') + ' skipped' : '') + '.</div>';
+            if (r.errors.length) {
+                html += 'Fix these rows and upload the file again (rows already added are not added twice):<ul>'
+                    + r.errors.map(function (e) { return '<li>Row ' + e.row + ': ' + esc(e.msg) + '</li>'; }).join('') + '</ul>';
+            }
+            if (r.added > 0) html += '<button type="button" class="btn btn-outline" style="margin-top:.6rem" onclick="location.reload()">Show updated list</button>';
+            out.innerHTML = html;
+        })
+        .catch(function () { out.innerHTML = '<div class="alert alert-error">Upload failed. Check your internet and try again.</div>'; })
+        .then(function () { btn.disabled = false; btn.textContent = 'Upload'; });
+}
+
+function editVip(b) {
+    document.getElementById('veId').value = b.dataset.id;
+    document.getElementById('veName').value = b.dataset.name;
+    document.getElementById('vePhone').value = b.dataset.phone;
+    document.getElementById('veAge').value = b.dataset.age || '';
+    document.getElementById('veGender').value = b.dataset.gender || '';
+    document.getElementById('vipEdit').showModal();
 }
 
 function boxes() { return Array.prototype.slice.call(document.querySelectorAll('.vip-ck')); }
