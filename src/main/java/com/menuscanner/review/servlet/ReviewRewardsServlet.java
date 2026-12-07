@@ -85,6 +85,7 @@ public class ReviewRewardsServlet extends HttpServlet {
             req.setAttribute("scanner",  scanner);
             req.setAttribute("rewards",  rewards);
             req.setAttribute("preview",  preview);
+            req.setAttribute("verifyOn", ReviewConfig.waVerifyReady());
             req.setAttribute("base",     req.getContextPath() + "/rw/" + code);
             req.setAttribute("backUrl",  req.getContextPath() + "/s/" + code + (preview ? "?preview=1" : ""));
             if (phone != null) {
@@ -178,9 +179,29 @@ public class ReviewRewardsServlet extends HttpServlet {
             throws IOException, SQLException {
         boolean preview = req.getParameter("preview") != null;
         String phone = preview ? null : knownPhone(req, scanner);
+        boolean typed = false;
         if (phone == null && !preview) {
-            json(resp, 401, Map.of("error", "Please verify your number on WhatsApp first."));
-            return;
+            if (ReviewConfig.waVerifyReady()) {
+                json(resp, 401, Map.of("error", "Please verify your number on WhatsApp first."));
+                return;
+            }
+            // No WhatsApp check yet: the customer types the number
+            try {
+                phone = com.menuscanner.review.VipFields.phone(req.getParameter("phone"));
+            } catch (IllegalArgumentException e) {
+                json(resp, 400, Map.of("error", "Please enter your 10-digit mobile number."));
+                return;
+            }
+            typed = true;
+        }
+
+        // One reward visit per phone (device) per day, even if a different number is typed
+        if (!preview) {
+            String deviceToday = deviceClaimToday(req, scanner);
+            if (deviceToday != null && !deviceToday.equals(phone)) {
+                json(resp, 409, Map.of("error", "This phone has already collected today's reward \u2705 See you tomorrow!"));
+                return;
+            }
         }
 
         Integer bill = null;
@@ -219,6 +240,11 @@ public class ReviewRewardsServlet extends HttpServlet {
             }
         }
 
+        if (!preview) {
+            markDeviceToday(req, resp, scanner, phone);
+            if (typed) remember(req, resp, scanner, phone);      // next visit: no need to type it again
+        }
+
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("ok", true);
         out.put("name", firstName(name));
@@ -243,6 +269,7 @@ public class ReviewRewardsServlet extends HttpServlet {
             s.put("needed", r.getNeeded());
             s.put("reward", r.getReward());
             s.put("complete", r.isComplete());
+            if (r.isComplete()) s.put("code", preview ? "PREVIEW" : r.getCode());
             out.put("stamp", s);
         }
 
@@ -355,6 +382,35 @@ public class ReviewRewardsServlet extends HttpServlet {
     }
 
     private static String cookieName(ReviewScanner s) { return "rw" + s.getId(); }
+
+    // ── One claim per device per day: signed "day.phone.sig" cookie, kept for 2 days ──
+
+    private static long todayIst() { return LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).toEpochDay(); }
+
+    /** The number this device claimed with today, or null. */
+    private String deviceClaimToday(HttpServletRequest req, ReviewScanner scanner) {
+        if (req.getCookies() == null) return null;
+        for (Cookie c : req.getCookies()) {
+            if (!("rwd" + scanner.getId()).equals(c.getName())) continue;
+            String[] p = c.getValue().split("\\.");
+            if (p.length != 3 || !p[0].matches("\\d{1,7}") || !p[1].matches("\\d{10}")) return null;
+            String expected = sign("day|" + p[0] + "|" + p[1] + "|" + scanner.getId());
+            if (!MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), p[2].getBytes(StandardCharsets.UTF_8))) return null;
+            return Long.parseLong(p[0]) == todayIst() ? p[1] : null;
+        }
+        return null;
+    }
+
+    private void markDeviceToday(HttpServletRequest req, HttpServletResponse resp, ReviewScanner scanner, String phone) {
+        long day = todayIst();
+        Cookie c = new Cookie("rwd" + scanner.getId(), day + "." + phone + "." + sign("day|" + day + "|" + phone + "|" + scanner.getId()));
+        c.setPath(req.getContextPath() + "/rw/");
+        c.setMaxAge(2 * 24 * 3600);
+        c.setHttpOnly(true);
+        c.setSecure(req.isSecure());
+        c.setAttribute("SameSite", "Lax");
+        resp.addCookie(c);
+    }
 
     private static String sign(String data) {
         try {

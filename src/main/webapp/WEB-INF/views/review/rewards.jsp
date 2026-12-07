@@ -127,7 +127,7 @@
     <h1><c:out value="${scanner.businessName}"/></h1>
 
     <%-- Step 1: verify on WhatsApp --%>
-    <section class="step" id="stepVerify" ${not empty phone or preview ? 'hidden' : ''}>
+    <section class="step" id="stepVerify" ${not verifyOn or not empty phone or preview ? 'hidden' : ''}>
         <div class="perks">
             <c:if test="${rewards.stampOn}">
                 <div class="perk"><span class="ic" aria-hidden="true">&#127941;</span><span><b>Stamp card</b><small>One stamp a visit. <c:out value="${rewards.stamp.stampsNeeded}"/> stamps = <c:out value="${rewards.stamp.reward}"/></small></span></div>
@@ -145,15 +145,31 @@
     </section>
 
     <%-- Step 2: details (only what we don't know yet) --%>
-    <section class="step" id="stepDetails" ${empty phone and not preview ? 'hidden' : ''}>
-        <p class="who" id="whoLine">
+    <section class="step" id="stepDetails" ${verifyOn and empty phone and not preview ? 'hidden' : ''}>
+        <p class="who" id="whoLine" ${not verifyOn and empty phone and not preview ? 'hidden' : ''}>
             <c:choose>
                 <c:when test="${preview}">Preview mode</c:when>
-                <c:otherwise>&#9989; Verified: +91 <span id="whoPhone"><c:out value="${phoneMasked}"/></span> &middot; <button type="button" id="notYou">Not you?</button></c:otherwise>
+                <c:otherwise>${verifyOn ? '&#9989; Verified' : '&#128241;'}: +91 <span id="whoPhone"><c:out value="${phoneMasked}"/></span> &middot; <button type="button" id="notYou">Not you?</button></c:otherwise>
             </c:choose>
         </p>
+        <c:if test="${not verifyOn and empty phone and not preview}">
+        <div class="perks">
+            <c:if test="${rewards.stampOn}">
+                <div class="perk"><span class="ic" aria-hidden="true">&#127941;</span><span><b>Stamp card</b><small>One stamp a visit. <c:out value="${rewards.stamp.stampsNeeded}"/> stamps = <c:out value="${rewards.stamp.reward}"/></small></span></div>
+            </c:if>
+            <c:if test="${rewards.scratchOn}">
+                <div class="perk"><span class="ic" aria-hidden="true">&#127873;</span><span><b>Scratch &amp; win</b><small>One scratch card every day</small></span></div>
+            </c:if>
+        </div>
+        </c:if>
         <h2 id="detailsTitle"><c:choose><c:when test="${not empty knownName}">Welcome back, <c:out value="${fn:split(knownName, ' ')[0]}"/>! &#128075;</c:when><c:otherwise>Almost there!</c:otherwise></c:choose></h2>
         <form id="claimForm" novalidate>
+            <c:if test="${not verifyOn and empty phone and not preview}">
+                <div class="fld" id="phoneField">
+                    <label for="rPhone">Your mobile number</label>
+                    <div class="inp"><span class="pre">+91</span><input id="rPhone" name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="10-digit mobile"></div>
+                </div>
+            </c:if>
             <div id="personFields" ${not empty knownName ? 'hidden' : ''}>
                 <div class="fld">
                     <label for="rName">Your name</label>
@@ -199,6 +215,11 @@
                 <div class="top"><span>Stamp card</span><b id="stampCount"></b></div>
                 <div class="dots" id="stampDots"></div>
                 <p class="reward-line">&#127873; <span id="stampReward"></span></p>
+            </div>
+            <div id="stampCodeWrap" hidden style="text-align:center;margin-top:1rem">
+                <p class="msg" style="margin-bottom:.3rem">Your reward code</p>
+                <div class="codebox" id="stampCode"></div>
+                <p class="fine">Tell this code at the counter. The shop enters it and gives you your reward, then your card starts again.</p>
             </div>
         </div>
         <div class="section-gap"></div>
@@ -294,6 +315,10 @@
         var f = this, btn = $('claimBtn');
         err($('claimErr'));
         var data = {};
+        if (f.phone) {
+            data.phone = f.phone.value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+            if (!/^[6-9]\d{9}$/.test(data.phone)) return err($('claimErr'), 'Please enter your 10-digit mobile number.');
+        }
         if (!$('personFields').hidden) {
             data.name = f.name.value.trim();
             data.age = f.age.value.trim();
@@ -337,7 +362,7 @@
     function renderStamp(s) {
         $('stampResult').hidden = false;
         var left = s.needed - s.count, msg;
-        if (s.complete) msg = '🎉 Card complete!<small>Show this screen at the counter to get your reward.</small>';
+        if (s.complete) msg = '🎉 Card complete!<small>Share the code below at the counter to get your reward.</small>';
         else if (s.already) msg = "You've already collected today's stamp ✅<small>See you tomorrow!</small>";
         else if (s.count === 1) msg = 'Welcome aboard! Your first stamp is in 🎉<small>' + left + ' more to go.</small>';
         else if (left === 1) msg = 'Just 1 more visit to unlock your reward! 🔥';
@@ -346,6 +371,8 @@
         $('stampMsg').innerHTML = msg;
         $('stampCount').textContent = s.count + ' / ' + s.needed;
         $('stampReward').textContent = s.reward;
+        $('stampCodeWrap').hidden = !(s.complete && s.code);
+        if (s.complete && s.code) $('stampCode').textContent = s.code;
         var dots = $('stampDots');
         dots.innerHTML = '';
         for (var i = 1; i <= s.needed; i++) {

@@ -27,9 +27,6 @@ public class ReviewScannerDAO {
     private static final int    CODE_LEN   = 6;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    /** Same visitor scanning the same sticker again within this window counts once. */
-    private static final int DEDUPE_MINUTES = 30;
-
     /** Every scanner query selects this, so mapRow() always has the owner login's phone. */
     private static final String SELECT_SCANNER =
         "SELECT s.*, (SELECT o.phone FROM review_owners o WHERE o.id = s.owner_id) AS login_phone, " +
@@ -263,26 +260,21 @@ public class ReviewScannerDAO {
 
     // ── Scan tracking ─────────────────────────────────────────────────────────
 
-    /** Records a scan unless the same visitor scanned this sticker in the last 30 minutes. */
+    /** Records a scan. Every scan counts (no 30-minute de-duplication any more). */
     public void recordScan(long scannerId, String visitorHash) {
-        String sql =
-            "INSERT INTO review_scans (scanner_id, visitor_hash) " +
-            "SELECT ?, ? WHERE NOT EXISTS (" +
-            "  SELECT 1 FROM review_scans WHERE scanner_id = ? AND visitor_hash = ? " +
-            "  AND scanned_at > " + NOW_IST + " - INTERVAL '" + DEDUPE_MINUTES + " minutes')";
+        // Every scan counts, even the same phone again (owner's choice, 2026-12-07).
+        // Bots, link previews, HEAD requests and ?preview=1 are still left out by the servlet.
+        String sql = "INSERT INTO review_scans (scanner_id, visitor_hash) VALUES (?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, scannerId);
             ps.setString(2, visitorHash);
-            ps.setLong(3, scannerId);
-            ps.setString(4, visitorHash);
             ps.executeUpdate();
         } catch (SQLException e) {
             // Non-critical — never block the redirect over analytics
         }
     }
 
-    /** Records a trip to one app. Every tap counts — clicks are not de-duplicated (scans still are). */
     /** A tap on the scan page's WiFi button (shown as "WiFi" in the owner's analytics). */
     public void recordWifiTap(long scannerId, String visitorHash) {
         recordTap(scannerId, "WIFI", visitorHash);
@@ -306,6 +298,7 @@ public class ReviewScannerDAO {
         }
     }
 
+    /** Records a trip to one app. Every tap counts, like scans. */
     public void recordClick(long scannerId, ReviewPlatform platform, String visitorHash) {
         String sql = "INSERT INTO review_clicks (scanner_id, platform, visitor_hash) VALUES (?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();

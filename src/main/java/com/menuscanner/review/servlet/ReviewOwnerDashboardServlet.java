@@ -81,7 +81,9 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                           List<ReviewScanner> scanners, String firstName)
             throws ServletException, IOException {
         String tabParam = req.getParameter("tab");
-        String tab = "links".equals(tabParam) || "customers".equals(tabParam) || "rewards".equals(tabParam) ? tabParam : "analytics";
+        if ("rewards".equals(tabParam)) tabParam = "stamp";       // old single Rewards tab
+        String tab = "links".equals(tabParam) || "customers".equals(tabParam)
+                  || "stamp".equals(tabParam) || "scratch".equals(tabParam) ? tabParam : "analytics";
         YearMonth month = parseMonth(req.getParameter("month"));
 
         try {
@@ -103,17 +105,26 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                     req.setAttribute("broadcasts", broadcastDAO.findRecent(current, HISTORY_LIMIT));
                 }
 
-                if ("rewards".equals(tab) && current.isRewardsAllowed()) {
-                    req.setAttribute("waReady", ReviewConfig.waVerifyReady());
-                    if (current.isStampAllowed()) {
+                if ("stamp".equals(tab) && !current.isStampAllowed())
+                    tab = current.isScratchAllowed() ? "scratch" : "analytics";
+                if ("scratch".equals(tab) && !current.isScratchAllowed())
+                    tab = current.isStampAllowed() ? "stamp" : "analytics";
+                if ("stamp".equals(tab) || "scratch".equals(tab)) {
+                    if ("stamp".equals(tab)) {
                         ReviewStampProgram program = rewardsDAO.findProgram(current.getId());
                         req.setAttribute("program", program);
-                        if (program != null) req.setAttribute("cards", rewardsDAO.openCards(current, program.getStampsNeeded()));
+                        if (program != null) {
+                            List<ReviewStampProgram.Card> cards = rewardsDAO.openCards(current, program.getStampsNeeded());
+                            Map<String, String> codes = rewardsDAO.openStampCodes(current.getId());
+                            for (ReviewStampProgram.Card cd : cards) cd.setCode(codes.get(cd.getPhone()));
+                            req.setAttribute("cards", cards);
+                        }
+                        req.setAttribute("given", rewardsDAO.givenRewards(current, 100));
                         int[] st = rewardsDAO.stampStats(current);
                         req.setAttribute("stampsToday", st[0]);
                         req.setAttribute("rewardsGiven", st[1]);
                     }
-                    if (current.isScratchAllowed()) {
+                    if ("scratch".equals(tab)) {
                         ReviewScratchCampaign campaign = rewardsDAO.activeCampaign(current.getId());
                         req.setAttribute("campaign", campaign);
                         if (campaign != null) {
@@ -123,8 +134,6 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                             req.setAttribute("winsToday", st[1]);
                         }
                     }
-                } else if ("rewards".equals(tab)) {
-                    tab = "analytics";
                 }
 
                 if ("analytics".equals(tab)) {
@@ -338,7 +347,8 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
      */
     private void rewardsAction(HttpServletRequest req, HttpServletResponse resp, long ownerId, String action, String scanner)
             throws IOException, SQLException {
-        String back = req.getContextPath() + "/review/dashboard?tab=rewards"
+        String back = req.getContextPath() + "/review/dashboard?tab="
+                    + (action.contains("Stamp") ? "stamp" : "scratch")
                     + (scanner != null && scanner.matches("\\d+") ? "&scanner=" + scanner : "");
         ReviewScanner target = pick(scannerDAO.findByOwner(ownerId), scanner);
         if (target == null || !String.valueOf(target.getId()).equals(scanner) || !target.isRewardsAllowed()) {
@@ -352,7 +362,7 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                 int needed = parseInt(req.getParameter("stampsNeeded"), -1);
                 String reward = trim(req.getParameter("reward")).replaceAll("\\s+", " ");
                 if (needed < 2 || needed > 50) { resp.sendRedirect(back + "&rwError=" + encode("Stamps needed must be between 2 and 50.")); return; }
-                if (reward.length() < 2 || reward.length() > 150) { resp.sendRedirect(back + "&rwError=" + encode("Please write the reward, e.g. Free haircut.")); return; }
+                if (reward.length() < 2 || reward.length() > 150) { resp.sendRedirect(back + "&rwError=" + encode("Please write the reward, e.g. Free scoop of ice cream.")); return; }
                 rewardsDAO.saveProgram(id, needed, reward, req.getParameter("active") != null);
                 resp.sendRedirect(back + "&rwOk=" + encode("Stamp card saved."));
             }
@@ -362,6 +372,20 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                 boolean ok = p != null && phone.matches("\\d{10}") && rewardsDAO.redeemStamps(target, phone, p.getStampsNeeded());
                 resp.sendRedirect(back + (ok ? "&rwOk=" + encode("Reward given to +91 " + phone + ". Their card starts again from 0.")
                                              : "&rwError=" + encode("That card isn't full yet.")));
+            }
+            case "rwRedeemStampCode" -> {
+                ReviewStampProgram p = rewardsDAO.findProgram(id);
+                String code = trim(req.getParameter("code")).toUpperCase().replaceAll("[^A-Z0-9]", "");
+                String res = p != null && code.matches("[A-Z0-9]{6}") ? rewardsDAO.redeemStampCode(target, code, p.getStampsNeeded()) : null;
+                if (res == null) {
+                    resp.sendRedirect(back + "&rwError=" + encode("Code " + code + " not found. Check the letters with the customer."));
+                } else if ("USED".equals(res)) {
+                    resp.sendRedirect(back + "&rwError=" + encode("Code " + code + " was already used."));
+                } else {
+                    String name = rewardsDAO.contactName(target, res);
+                    resp.sendRedirect(back + "&rwOk=" + encode("✅ " + code + ": give " + p.getReward() + " to "
+                            + (name == null ? "+91 " + res : name) + ". Their card starts again from 0."));
+                }
             }
             case "rwStartScratch" -> {
                 if (!target.isScratchAllowed()) { resp.sendRedirect(back + "&rwError=" + encode("Scratch card is not switched on for this sticker.")); return; }

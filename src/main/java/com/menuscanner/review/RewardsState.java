@@ -10,7 +10,7 @@ import java.sql.SQLException;
 /**
  * Which rewards a sticker's customers can get right now: the stamp card if the super admin
  * allowed it and the owner switched it on, the scratch card if allowed and a campaign is running.
- * Nothing is offered until WhatsApp verification is configured.
+ * Works with or without WhatsApp verification (without it, customers type their number).
  */
 public final class RewardsState {
 
@@ -25,7 +25,7 @@ public final class RewardsState {
     public static RewardsState none() { return new RewardsState(null, null); }
 
     public static RewardsState load(ReviewScanner s, ReviewRewardsDAO dao) throws SQLException {
-        if (s == null || !s.isAssigned() || !s.isActive() || !s.isRewardsAllowed() || !ReviewConfig.waVerifyReady()) {
+        if (s == null || !s.isAssigned() || !s.isActive() || !s.isRewardsAllowed() || !ReviewConfig.rewardsReady()) {
             return new RewardsState(null, null);
         }
         ReviewStampProgram p = s.isStampAllowed() ? dao.findProgram(s.getId()) : null;

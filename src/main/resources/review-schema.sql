@@ -256,3 +256,16 @@ ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS phones     VARCHAR(120);
 ALTER TABLE review_clicks DROP CONSTRAINT IF EXISTS chk_review_clicks_platform;
 ALTER TABLE review_clicks ADD CONSTRAINT chk_review_clicks_platform
     CHECK (platform IN ('GOOGLE', 'INSTAGRAM', 'FACEBOOK', 'WHATSAPP', 'YOUTUBE', 'SWIGGY', 'ZOMATO', 'OWNLY', 'WIFI', 'CALL'));
+
+-- ── 15. Stamp card reward codes ──────────────────────────────────────────────
+-- A full stamp card gets a 6-char code; the owner types it in the Stamp card tab to give the
+-- reward (the card then starts from 0). One open code per customer per sticker.
+CREATE TABLE IF NOT EXISTS review_stamp_claims (
+    id           BIGSERIAL     PRIMARY KEY,
+    scanner_id   BIGINT        NOT NULL REFERENCES review_scanners(id) ON DELETE CASCADE,
+    phone        VARCHAR(10)   NOT NULL,
+    code         VARCHAR(8)    NOT NULL UNIQUE,
+    created_at   TIMESTAMP     DEFAULT (NOW() AT TIME ZONE 'Asia/Kolkata') NOT NULL,
+    redeemed_at  TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_review_stamp_claims_open ON review_stamp_claims (scanner_id, phone) WHERE redeemed_at IS NULL;

@@ -449,7 +449,7 @@
         <form method="post" action="${pageContext.request.contextPath}/admin/review-scanners">
             <input type="hidden" name="action" value="features">
             <input type="hidden" name="id" id="featId">
-            <div class="field-hint" style="margin:0 0 0.8rem">The client sets these up in their dashboard's &ldquo;Rewards&rdquo; tab. Customers verify their number on WhatsApp first<c:if test="${not waReady}"> (<b>WhatsApp verification is not set up yet, so customers won't see rewards</b>)</c:if>.</div>
+            <div class="field-hint" style="margin:0 0 0.8rem">Both are off until you tick them. The client then gets a &ldquo;Stamp card&rdquo; and/or &ldquo;Scratch card&rdquo; tab in their dashboard to set them up. <c:choose><c:when test="${waReady}">Customers verify their number on WhatsApp.</c:when><c:otherwise>Customers type their mobile number (no OTP yet); one reward per phone per day.</c:otherwise></c:choose></div>
             <label class="checkbox-label" style="margin:0 0 0.8rem">
                 <input type="checkbox" name="stampAllowed" id="featStamp" value="1">
                 &#11088; Digital stamp card: one stamp a day, reward when the card is full
@@ -461,7 +461,7 @@
             <div class="section-title">Cheating check (optional)</div>
             <label class="checkbox-label" style="margin:0 0 0.6rem">
                 <input type="checkbox" name="geoCheck" id="featGeo" value="1">
-                Only give rewards near the shop (about 150 m). Customers must allow location.
+                Only give rewards near the shop (about 150 m). Customers must allow location. <b>Recommended</b>, on by default.
             </label>
             <div class="form-group">
                 <label>Shop location</label>
@@ -580,7 +580,9 @@ function openFeaturesModal(row) {
     document.getElementById('featSticker').textContent = row.dataset.sticker;
     document.getElementById('featStamp').checked = row.dataset.stamp === 'true';
     document.getElementById('featScratch').checked = row.dataset.scratch === 'true';
-    document.getElementById('featGeo').checked = row.dataset.geo === 'true';
+    // near-the-shop check is on by default when a client gets rewards for the first time
+    var firstTime = row.dataset.stamp !== 'true' && row.dataset.scratch !== 'true';
+    document.getElementById('featGeo').checked = row.dataset.geo === 'true' || firstTime;
     document.getElementById('featLoc').value = row.dataset.loc || '';
     openModal('featuresModal');
 }

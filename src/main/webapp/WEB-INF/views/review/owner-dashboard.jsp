@@ -42,8 +42,8 @@
 
         .switcher select { background: var(--surface-container); color: var(--on-surface); border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .75rem; font-family: inherit; font-size: .85rem; }
 
-        .tabs { display: flex; gap: .25rem; background: var(--surface-container); border: 1px solid var(--line); padding: .25rem; border-radius: .8rem; margin: 1rem 0 1.25rem; }
-        .tabs a { flex: 1; text-align: center; padding: .6rem .5rem; border-radius: .6rem; font-size: .88rem; font-weight: 600; color: var(--on-surface-muted); text-decoration: none; }
+        .tabs { display: flex; flex-wrap: wrap; gap: .25rem; background: var(--surface-container); border: 1px solid var(--line); padding: .25rem; border-radius: .8rem; margin: 1rem 0 1.25rem; }
+        .tabs a { flex: 1 1 auto; text-align: center; padding: .6rem .5rem; border-radius: .6rem; font-size: .88rem; font-weight: 600; color: var(--on-surface-muted); text-decoration: none; }
         .tabs a.on { background: var(--surface-container-highest); color: var(--on-surface); }
 
         .panel { background: var(--surface-container); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem 1.15rem; margin-bottom: 1rem; }
@@ -300,10 +300,14 @@
     <nav class="tabs">
         <a href="${dash}?tab=analytics&${selfQs}" class="${tab eq 'analytics' ? 'on' : ''}">&#128202; Analytics</a>
         <a href="${dash}?tab=customers&${selfQs}" class="${tab eq 'customers' ? 'on' : ''}">&#128081; VIP Club</a>
-        <c:if test="${current.rewardsAllowed}">
-            <a href="${dash}?tab=rewards&${selfQs}" class="${tab eq 'rewards' ? 'on' : ''}">&#127873; Rewards</a>
-        </c:if>
         <a href="${dash}?tab=links&${selfQs}" class="${tab eq 'links' ? 'on' : ''}">&#128279; Links &amp; settings</a>
+        <%-- 4th and 5th tabs only for clients the super admin gave these features --%>
+        <c:if test="${current.stampAllowed}">
+            <a href="${dash}?tab=stamp&${selfQs}" class="${tab eq 'stamp' ? 'on' : ''}">&#11088; Stamp card</a>
+        </c:if>
+        <c:if test="${current.scratchAllowed}">
+            <a href="${dash}?tab=scratch&${selfQs}" class="${tab eq 'scratch' ? 'on' : ''}">&#127873; Scratch card</a>
+        </c:if>
     </nav>
 
     <%-- ═══════════════════════ VIP CLUB (customers) ═══════════════════════ --%>
@@ -641,15 +645,12 @@
         </div>
     </c:if>
 
-    <%-- ═══════════════════════ REWARDS ═══════════════════════ --%>
-    <c:if test="${tab eq 'rewards'}">
+    <%-- ═══════════════════════ STAMP CARD / SCRATCH CARD tabs ═══════════════════════ --%>
+    <c:if test="${tab eq 'stamp' or tab eq 'scratch'}">
         <c:if test="${not empty param.rwOk}"><div class="alert alert-success"><c:out value="${param.rwOk}"/></div></c:if>
         <c:if test="${not empty param.rwError}"><div class="alert alert-error"><c:out value="${param.rwError}"/></div></c:if>
-        <c:if test="${not waReady}">
-            <div class="alert alert-error">Rewards will show to customers once WhatsApp verification is switched on by Bijwala Solutions. You can set them up now.</div>
-        </c:if>
 
-        <c:if test="${current.scratchAllowed and not adminView}">
+        <c:if test="${tab eq 'scratch' and current.scratchAllowed and not adminView}">
             <div class="panel">
                 <h2>&#127915; Claim a scratch code</h2>
                 <p class="hint">Customer shows a code at the counter? Type it here. It works only once.</p>
@@ -662,14 +663,27 @@
             </div>
         </c:if>
 
+        <c:if test="${tab eq 'stamp' and current.stampAllowed and not adminView}">
+            <div class="panel">
+                <h2>&#127915; Claim a stamp card reward</h2>
+                <p class="hint">When a customer's card is full, their phone shows a 6-letter code. Type it here, then give the reward. Their card starts again from 0.</p>
+                <form method="post" action="${ctx}/review/dashboard" class="rw-inline">
+                    <input type="hidden" name="action" value="rwRedeemStampCode">
+                    <input type="hidden" name="scanner" value="${current.id}">
+                    <input type="text" name="code" maxlength="8" required placeholder="e.g. K7P2QX" autocomplete="off" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700">
+                    <button type="submit" class="btn btn-primary">Check &amp; give reward</button>
+                </form>
+            </div>
+        </c:if>
+
         <%-- ── Stamp card ── --%>
-        <c:if test="${current.stampAllowed}">
+        <c:if test="${tab eq 'stamp' and current.stampAllowed}">
             <div class="panel" id="stampPanel">
                 <div class="row-between" style="margin-bottom:.35rem">
                     <h2>&#11088; Stamp card</h2>
                     <span class="state ${not empty program and program.active ? 'live' : 'paused'}">${not empty program and program.active ? 'LIVE' : 'OFF'}</span>
                 </div>
-                <p class="hint">Customers get one stamp a day when they scan. When the card is full, they show it at the counter and you tap <b style="color:var(--on-surface)">Give reward</b>.</p>
+                <p class="hint">Customers get one stamp a day when they scan. When the card is full they get a code; enter it above (or tap <b style="color:var(--on-surface)">Give reward</b> below) and give the reward.</p>
                 <div class="kpis">
                     <div class="kpi"><div class="lbl">Stamps today</div><div class="num">${stampsToday}</div></div>
                     <div class="kpi"><div class="lbl">Customers collecting</div><div class="num">${fn:length(cards)}</div></div>
@@ -682,7 +696,7 @@
                         <div class="form-group"><label for="rwNeeded">Stamps to collect</label>
                             <input type="number" id="rwNeeded" name="stampsNeeded" min="2" max="50" required value="${empty program ? 10 : program.stampsNeeded}"></div>
                         <div class="form-group"><label for="rwReward">Reward</label>
-                            <input type="text" id="rwReward" name="reward" maxlength="150" required placeholder="e.g. Free haircut" value="<c:out value='${program.reward}'/>"></div>
+                            <input type="text" id="rwReward" name="reward" maxlength="150" required placeholder="e.g. Free scoop of ice cream" value="<c:out value='${program.reward}'/>"></div>
                         <label class="rw-check"><input type="checkbox" name="active" ${empty program or program.active ? 'checked' : ''}> Show the stamp card to customers</label>
                         <button type="submit" class="btn btn-primary">Save stamp card</button>
                     </form>
@@ -701,7 +715,7 @@
                                     <td><c:out value="${empty cd.name ? '—' : cd.name}"/></td>
                                     <td>+91 ${adminView ? fn:substring(cd.phone, 0, 6).concat('XXXX') : cd.phone}</td>
                                     <td title="<c:forEach var='d' items='${cd.dates}' varStatus='ds'><fmt:formatDate value='${d}' pattern='dd MMM'/>${ds.last ? '' : ', '}</c:forEach>">
-                                        <b>${cd.count}</b> / ${cd.needed}<c:if test="${cd.complete}"> &#127881;</c:if>
+                                        <b>${cd.count}</b> / ${cd.needed}<c:if test="${cd.complete}"> &#127881;<c:if test="${not empty cd.code and not adminView}"> <code>${cd.code}</code></c:if></c:if>
                                     </td>
                                     <td class="when"><fmt:formatDate value="${cd.dates[cd.count - 1]}" pattern="dd MMM"/></td>
                                     <td>
@@ -722,11 +736,30 @@
                     </div>
                     <p class="hint">Hover or long-press the stamp count to see the dates. Check them if something looks odd.</p>
                 </c:if>
+
+                <c:if test="${not empty given}">
+                    <h2 style="margin-top:1.2rem">Rewards given</h2>
+                    <div class="tbl-wrap">
+                        <table class="contacts">
+                            <thead><tr><th>When</th><th>Customer</th><th>Reward</th><th>Code</th></tr></thead>
+                            <tbody>
+                            <c:forEach var="gv" items="${given}">
+                                <tr>
+                                    <td class="when"><fmt:formatDate value="${gv.givenAt}" pattern="dd MMM, hh:mm a"/></td>
+                                    <td><c:out value="${empty gv.name ? '—' : gv.name}"/><br><small style="color:var(--on-surface-muted)">+91 ${adminView ? fn:substring(gv.phone, 0, 6).concat('XXXX') : gv.phone}</small></td>
+                                    <td><b><c:out value="${empty program ? '' : program.reward}"/></b><br><small style="color:var(--on-surface-muted)">${gv.stamps} stamps</small></td>
+                                    <td><c:choose><c:when test="${not empty gv.code}"><code>${gv.code}</code> <span class="state live">CLAIMED</span></c:when><c:otherwise><span class="state live">GIVEN</span></c:otherwise></c:choose></td>
+                                </tr>
+                            </c:forEach>
+                            </tbody>
+                        </table>
+                    </div>
+                </c:if>
             </div>
         </c:if>
 
         <%-- ── Scratch card ── --%>
-        <c:if test="${current.scratchAllowed}">
+        <c:if test="${tab eq 'scratch' and current.scratchAllowed}">
             <div class="panel" id="scratchPanel">
                 <div class="row-between" style="margin-bottom:.35rem">
                     <h2>&#127873; Scratch card</h2>
@@ -809,7 +842,7 @@
                             <div id="rwOffer" hidden>
                                 <p class="hint">Every scratch shows one of these, picked at random.</p>
                                 <div id="offerRows">
-                                    <textarea name="offer" maxlength="200" rows="2" placeholder="e.g. Free hair spa with any facial"></textarea>
+                                    <textarea name="offer" maxlength="200" rows="2" placeholder="e.g. Free chocolate topping on any sundae"></textarea>
                                 </div>
                                 <button type="button" class="btn btn-outline" onclick="rwAddOffer()">&#10133; Add offer</button>
                             </div>

@@ -21,13 +21,36 @@ public class ReviewStampProgram {
     public boolean isActive()               { return active; }
     public void setActive(boolean v)        { this.active = v; }
 
-    /** One customer's card that hasn't been redeemed yet (owner's Rewards tab). */
+    /** A reward the owner already gave (one full card), for the Stamp card tab's history. */
+    public static class Given {
+        private String             phone;
+        private String             name;
+        private java.sql.Timestamp givenAt;
+        private int                stamps;
+        private String             code;       // null when given with the "Give reward" button
+
+        public String getPhone()                    { return phone; }
+        public void setPhone(String v)              { this.phone = v; }
+        public String getName()                     { return name; }
+        public void setName(String v)               { this.name = v; }
+        public java.sql.Timestamp getGivenAt()      { return givenAt; }
+        public void setGivenAt(java.sql.Timestamp v){ this.givenAt = v; }
+        public int getStamps()                      { return stamps; }
+        public void setStamps(int v)                { this.stamps = v; }
+        public String getCode()                     { return code; }
+        public void setCode(String v)               { this.code = v; }
+    }
+
+    /** One customer's card that hasn't been redeemed yet (owner's Stamp card tab). */
     public static class Card {
         private String     phone;
         private String     name;
         private List<Date> dates = new ArrayList<>();
         private int        needed;
+        private String     code;        // open reward code for a full card
 
+        public String getCode()              { return code; }
+        public void setCode(String v)        { this.code = v; }
         public String getPhone()             { return phone; }
         public void setPhone(String v)       { this.phone = v; }
         public String getName()              { return name; }
@@ -46,7 +69,10 @@ public class ReviewStampProgram {
         private int     count;
         private int     needed;
         private String  reward;
+        private String  code;        // reward code, once the card is full
 
+        public String getCode()              { return code; }
+        public void setCode(String v)        { this.code = v; }
         public boolean isAlready()           { return already; }
         public void setAlready(boolean v)    { this.already = v; }
         public boolean isAdded()             { return added; }

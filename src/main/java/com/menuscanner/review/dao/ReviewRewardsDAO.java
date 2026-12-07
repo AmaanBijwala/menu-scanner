@@ -12,6 +12,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -156,8 +157,132 @@ public class ReviewRewardsDAO {
                 }
             }
             r.setCount(count);
+            if (count >= program.getStampsNeeded()) r.setCode(stampCode(conn, scanner.getId(), phone));
         }
         return r;
+    }
+
+    /** The open reward code for this customer's full card, made on first need. */
+    private String stampCode(Connection conn, long scannerId, String phone) throws SQLException {
+        String find = "SELECT code FROM review_stamp_claims WHERE scanner_id = ? AND phone = ? AND redeemed_at IS NULL";
+        for (int attempt = 0; attempt < 6; attempt++) {
+            try (PreparedStatement ps = conn.prepareStatement(find)) {
+                ps.setLong(1, scannerId);
+                ps.setString(2, phone);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) return rs.getString(1);
+                }
+            }
+            String ins = "INSERT INTO review_stamp_claims (scanner_id, phone, code) VALUES (?, ?, ?) ON CONFLICT DO NOTHING";
+            try (PreparedStatement ps = conn.prepareStatement(ins)) {
+                ps.setLong(1, scannerId);
+                ps.setString(2, phone);
+                ps.setString(3, randomCode(6));
+                ps.executeUpdate();                      // 0 rows: code clash or a parallel insert, look again
+            }
+        }
+        return null;
+    }
+
+    /** Open reward codes by phone, for the owner's list of cards. */
+    public Map<String, String> openStampCodes(long scannerId) throws SQLException {
+        Map<String, String> m = new HashMap<>();
+        String sql = "SELECT phone, code FROM review_stamp_claims WHERE scanner_id = ? AND redeemed_at IS NULL";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, scannerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) m.put(rs.getString(1), rs.getString(2));
+            }
+        }
+        return m;
+    }
+
+    /**
+     * Owner typed a stamp reward code. Returns the customer's phone when the reward was given
+     * (card back to 0), "USED" when the code was already used, or null when there's no such code
+     * or the card isn't full any more.
+     */
+    public String redeemStampCode(ReviewScanner scanner, String code, int needed) throws SQLException {
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                String phone = null;
+                boolean used = false;
+                String sql = "SELECT phone, redeemed_at FROM review_stamp_claims WHERE scanner_id = ? AND code = ? FOR UPDATE";
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setLong(1, scanner.getId());
+                    ps.setString(2, code);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) { phone = rs.getString(1); used = rs.getTimestamp(2) != null; }
+                    }
+                }
+                if (phone == null || used || openStampCount(conn, scanner, phone) < needed) {
+                    conn.rollback();
+                    return used ? "USED" : null;
+                }
+                markRedeemed(conn, scanner, phone);
+                conn.commit();
+                return phone;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    /** Card back to 0: its stamps and its open code are marked as given. */
+    private void markRedeemed(Connection conn, ReviewScanner scanner, String phone) throws SQLException {
+        java.time.LocalDateTime at = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Kolkata"));
+        String st = "UPDATE review_stamps SET redeemed_at = ? " +
+                    "WHERE scanner_id = ? AND phone = ? AND redeemed_at IS NULL AND created_at >= ?";
+        try (PreparedStatement ps = conn.prepareStatement(st)) {
+            ps.setObject(1, at);
+            ps.setLong(2, scanner.getId());
+            ps.setString(3, phone);
+            ps.setObject(4, scanner.getAssignedAt().toLocalDateTime());
+            ps.executeUpdate();
+        }
+        String cl = "UPDATE review_stamp_claims SET redeemed_at = ? WHERE scanner_id = ? AND phone = ? AND redeemed_at IS NULL";
+        try (PreparedStatement ps = conn.prepareStatement(cl)) {
+            ps.setObject(1, at);
+            ps.setLong(2, scanner.getId());
+            ps.setString(3, phone);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Rewards already given, newest first: one row per full card handed over. */
+    public List<ReviewStampProgram.Given> givenRewards(ReviewScanner scanner, int limit) throws SQLException {
+        String sql =
+            "SELECT st.phone, c.name, st.redeemed_at, COUNT(*) AS stamps, " +
+            "       (SELECT cl.code FROM review_stamp_claims cl WHERE cl.scanner_id = st.scanner_id AND cl.phone = st.phone " +
+            "          AND cl.redeemed_at = st.redeemed_at LIMIT 1) AS code " +
+            "FROM review_stamps st " +
+            "LEFT JOIN review_contacts c ON c.scanner_id = st.scanner_id AND c.phone = st.phone " +
+            "WHERE st.scanner_id = ? AND st.redeemed_at IS NOT NULL AND st.created_at >= ? " +
+            "GROUP BY st.scanner_id, st.phone, c.name, st.redeemed_at ORDER BY st.redeemed_at DESC LIMIT ?";
+        List<ReviewStampProgram.Given> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, scanner.getId());
+            ps.setObject(2, scanner.getAssignedAt().toLocalDateTime());
+            ps.setInt(3, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ReviewStampProgram.Given g = new ReviewStampProgram.Given();
+                    g.setPhone(rs.getString("phone"));
+                    g.setName(rs.getString("name"));
+                    g.setGivenAt(rs.getTimestamp("redeemed_at"));
+                    g.setStamps(rs.getInt("stamps"));
+                    g.setCode(rs.getString("code"));
+                    list.add(g);
+                }
+            }
+        }
+        return list;
     }
 
     private int openStampCount(Connection conn, ReviewScanner scanner, String phone) throws SQLException {
@@ -223,14 +348,8 @@ public class ReviewRewardsDAO {
     public boolean redeemStamps(ReviewScanner scanner, String phone, int needed) throws SQLException {
         try (Connection conn = DBConnection.getConnection()) {
             if (openStampCount(conn, scanner, phone) < needed) return false;
-            String sql = "UPDATE review_stamps SET redeemed_at = " + NOW_IST + " " +
-                         "WHERE scanner_id = ? AND phone = ? AND redeemed_at IS NULL AND created_at >= ?";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setLong(1, scanner.getId());
-                ps.setString(2, phone);
-                ps.setObject(3, scanner.getAssignedAt().toLocalDateTime());
-                return ps.executeUpdate() > 0;
-            }
+            markRedeemed(conn, scanner, phone);
+            return true;
         }
     }
 

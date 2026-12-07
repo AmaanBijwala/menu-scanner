@@ -72,7 +72,12 @@ public final class ReviewConfig {
     public static String waPhoneNumberId() { return WA_PHONE_NUMBER_ID; }
     public static String rewardsSecret()   { return REWARDS_SECRET; }
 
-    /** Rewards can only run once customers can verify their number on WhatsApp. */
+    /** Rewards need only the cookie-signing secret. Without WhatsApp, customers type their number. */
+    public static boolean rewardsReady() {
+        return !REWARDS_SECRET.isEmpty();
+    }
+
+    /** When true, customers prove their number on WhatsApp before a stamp or scratch. */
     public static boolean waVerifyReady() {
         return WA_NUMBER.matches("\\d{10,15}") && !WA_APP_SECRET.isEmpty() && !REWARDS_SECRET.isEmpty();
     }
