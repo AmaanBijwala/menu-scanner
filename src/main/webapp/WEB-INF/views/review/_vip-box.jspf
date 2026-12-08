@@ -1,8 +1,25 @@
-<%-- The VIP Club button, or the rewards link when rewards are live. Included by choose-app.jsp
-     at the position the super admin set (scanner.vipIndex). --%>
+<%-- The VIP Club button and/or the rewards link. Included by choose-app.jsp at the position the
+     super admin set (scanner.displayKeys).
+     - Rewards without the near-the-shop check: the rewards link replaces the VIP Club form
+       (the rewards page also signs customers up), as before.
+     - Rewards WITH the near-the-shop check ("gated"): the VIP Club form always shows, and a
+       "At the shop?" button below it unlocks the rewards link once the phone's location is within
+       ~150 m of the shop. The server checks the location again when the stamp/scratch is claimed. --%>
+<c:set var="rwGated" value="${rewards.any and scanner.geoCheck and not empty scanner.shopLat and not empty scanner.shopLng}"/>
+    <c:if test="${scanner.joinForm and (not rewards.any or rwGated)}">
+        <button type="button" class="vip" id="vipBtn" aria-haspopup="dialog">
+            <span class="face" aria-hidden="true"></span>
+            <span class="tile" aria-hidden="true">&#128081;</span>
+            <span class="txt">
+                <b id="vipTitle">Join our <em>VIP Club</em></b>
+                <small id="vipSub">Exclusive offers &amp; updates on WhatsApp</small>
+                <span class="badge" id="vipBadge">FREE &middot; TAKES 20 SECONDS</span>
+            </span>
+            <span class="arrow" aria-hidden="true" id="vipArrow">&#10140;</span>
+        </button>
+    </c:if>
     <c:if test="${rewards.any}">
-        <%-- Stamp card / scratch card replace the VIP Club form: the rewards page also signs them up --%>
-        <a class="vip" href="${rewardsUrl}">
+        <a class="vip" id="rwLink" href="${rewardsUrl}" ${rwGated ? 'hidden' : ''}>
             <span class="face" aria-hidden="true"></span>
             <span class="tile" aria-hidden="true">${rewards.scratchOn ? '&#127873;' : '&#127941;'}</span>
             <span class="txt">
@@ -25,16 +42,45 @@
             <span class="arrow" aria-hidden="true">&#10140;</span>
         </a>
     </c:if>
-    <c:if test="${scanner.joinForm and not rewards.any}">
-        <button type="button" class="vip" id="vipBtn" aria-haspopup="dialog">
-            <span class="face" aria-hidden="true"></span>
-            <span class="tile" aria-hidden="true">&#128081;</span>
-            <span class="txt">
-                <b id="vipTitle">Join our <em>VIP Club</em></b>
-                <small id="vipSub">Exclusive offers &amp; updates on WhatsApp</small>
-                <span class="badge" id="vipBadge">FREE &middot; TAKES 20 SECONDS</span>
-            </span>
-            <span class="arrow" aria-hidden="true" id="vipArrow">&#10140;</span>
-        </button>
+    <c:if test="${rwGated}">
+        <div class="rw-gate" id="rwGate" data-lat="${scanner.shopLat}" data-lng="${scanner.shopLng}">
+            <button type="button" class="rw-gate-btn" id="rwGateBtn">
+                <span aria-hidden="true">&#128205;</span>
+                <span id="rwGateText"><c:choose>
+                    <c:when test="${rewards.stampOn and rewards.scratchOn}">At the shop? Tap to unlock your rewards</c:when>
+                    <c:when test="${rewards.stampOn}">At the shop? Tap to collect your stamp</c:when>
+                    <c:otherwise>At the shop? Tap to scratch &amp; win</c:otherwise>
+                </c:choose></span>
+            </button>
+            <p class="rw-gate-msg" id="rwGateMsg" role="status" hidden></p>
+        </div>
+        <script>
+        (function () {
+            var gate = document.getElementById('rwGate'), btn = document.getElementById('rwGateBtn'),
+                msg = document.getElementById('rwGateMsg'), link = document.getElementById('rwLink');
+            var shopLat = parseFloat(gate.dataset.lat), shopLng = parseFloat(gate.dataset.lng);
+            function say(t) { msg.textContent = t; msg.hidden = false; btn.disabled = false; }
+            function metres(a, b, c, d) {
+                var r = 6371000, dLat = (c - a) * Math.PI / 180, dLng = (d - b) * Math.PI / 180;
+                var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+                return 2 * r * Math.asin(Math.sqrt(x));
+            }
+            btn.addEventListener('click', function () {
+                if (!navigator.geolocation) return say('Please allow location access to unlock your rewards.');
+                btn.disabled = true;
+                msg.textContent = 'Checking your location...'; msg.hidden = false;
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    var acc = Math.min(Math.max(pos.coords.accuracy || 0, 0), 100);   // same allowance as the server
+                    if (metres(pos.coords.latitude, pos.coords.longitude, shopLat, shopLng) - acc <= 150) {
+                        gate.hidden = true;
+                        link.hidden = false;
+                    } else {
+                        say('Rewards are only available at the shop ' + String.fromCodePoint(0x1F3EA) + ' Try again on your next visit!');
+                    }
+                }, function () {
+                    say('Please allow location access to unlock your rewards.');
+                }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+            });
+        })();
+        </script>
     </c:if>
-

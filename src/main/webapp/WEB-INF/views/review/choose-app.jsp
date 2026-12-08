@@ -222,6 +222,13 @@
         }
         a.vip { text-decoration: none; }
         .apps .vip { margin-bottom: 0; }   /* the grid gap spaces it */
+        .vip[hidden], .rw-gate[hidden] { display: none !important; }
+        /* "At the shop?" button that unlocks the rewards link near the shop */
+        .rw-gate-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: .55rem;
+                       padding: .95rem 1rem; border-radius: 20px; border: 2px dashed #6a1b5f; background: rgba(255,255,255,.75);
+                       color: #3b1d5e; font: 700 .98rem 'Poppins', system-ui, sans-serif; cursor: pointer; }
+        .rw-gate-btn:disabled { opacity: .6; cursor: wait; }
+        .rw-gate-msg { margin: .5rem .2rem 0; font-size: .84rem; font-weight: 600; color: #6a1b5f; text-align: center; }
         .vip:hover { transform: translateY(-3px); }
         .vip:active { transform: scale(.97); }
         .vip:focus-visible { outline: 3px solid #1d1b2f; outline-offset: 3px; }
@@ -408,7 +415,7 @@
     <p class="brand">The Socio Advert<span>Powered by Bijwala Solutions</span></p>
 </main>
 
-<c:if test="${scanner.joinForm and not rewards.any}">
+<c:if test="${scanner.joinForm and (not rewards.any or (scanner.geoCheck and not empty scanner.shopLat and not empty scanner.shopLng))}">
 <div class="sheet" id="joinSheet" hidden>
     <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="joinTitle">
         <button type="button" class="sheet-close" id="joinClose" aria-label="Close">&#10005;</button>
