@@ -149,6 +149,7 @@
         .app.swiggy    { background: var(--swiggy); --shadow: rgba(252, 128, 25, .55); }
         .app.zomato    { background: var(--zomato); --shadow: rgba(226, 55, 68, .55); }
         .app.ownly     { background: var(--ownly);  --shadow: rgba(18, 161, 80, .55); }
+        .app.chat      { background: var(--wa); --shadow: rgba(18, 140, 126, .55); }
 
         /* Call chips at the very top (shop numbers) */
         .topbar { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0 0 1.1rem; animation: up .6s .1s both; }
@@ -402,6 +403,7 @@
                         <c:when test="${p.key eq 'youtube'}"><small>Watch our videos</small></c:when>
                         <c:when test="${p.key eq 'swiggy' or p.key eq 'zomato'}"><small>Fast home delivery</small></c:when>
                         <c:when test="${p.key eq 'ownly'}"><small>Order direct from us</small></c:when>
+                        <c:when test="${p.key eq 'chat'}"><small>Message us directly</small></c:when>
                     </c:choose>
                 </span>
                 <span class="arrow" aria-hidden="true">&#10140;</span>

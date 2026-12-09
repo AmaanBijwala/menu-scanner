@@ -919,7 +919,8 @@
                                 <c:when test="${p.key eq 'youtube'}">Your YouTube channel link.</c:when>
                                 <c:when test="${p.key eq 'swiggy'}">Open your restaurant on Swiggy &rarr; <b>Share</b> &rarr; copy link.</c:when>
                                 <c:when test="${p.key eq 'zomato'}">Open your restaurant on Zomato &rarr; <b>Share</b> &rarr; copy link.</c:when>
-                                <c:otherwise>Your restaurant's link on Ownly (Rapido app &rarr; Share).</c:otherwise>
+                                <c:when test="${p.key eq 'ownly'}">Your restaurant's link on Ownly (Rapido app &rarr; Share).</c:when>
+                                <c:otherwise>Your shop's WhatsApp number. Customers tap it to chat with you.</c:otherwise>
                             </c:choose>
                         </div>
                     </div>

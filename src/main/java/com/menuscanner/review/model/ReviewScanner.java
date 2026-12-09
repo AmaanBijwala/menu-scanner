@@ -23,6 +23,7 @@ public class ReviewScanner {
     private String    swiggyUrl;
     private String    zomatoUrl;
     private String    ownlyUrl;
+    private String    chatUrl;         // wa.me link to the shop's WhatsApp number
     private String    phones;          // shop numbers for the call chips, "8369417677,2226781234"
     private Long      ownerId;
     private String    ownerName;       // the owner login's name, if set
@@ -169,6 +170,7 @@ public class ReviewScanner {
             case SWIGGY    -> swiggyUrl;
             case ZOMATO    -> zomatoUrl;
             case OWNLY     -> ownlyUrl;
+            case CHAT      -> chatUrl;
         };
     }
 
@@ -182,6 +184,7 @@ public class ReviewScanner {
             case SWIGGY    -> swiggyUrl       = url;
             case ZOMATO    -> zomatoUrl       = url;
             case OWNLY     -> ownlyUrl        = url;
+            case CHAT      -> chatUrl         = url;
         }
     }
 

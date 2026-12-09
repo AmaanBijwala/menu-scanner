@@ -220,7 +220,7 @@ public class ReviewScannerDAO {
     public void unassign(long id) throws SQLException {
         String sql = "UPDATE review_scanners SET business_name = NULL, owner_phone = NULL, " +
                      "google_review_url = NULL, instagram_url = NULL, facebook_url = NULL, youtube_url = NULL, whatsapp_url = NULL, " +
-                     "swiggy_url = NULL, zomato_url = NULL, ownly_url = NULL, phones = NULL, " +
+                     "swiggy_url = NULL, zomato_url = NULL, ownly_url = NULL, chat_url = NULL, phones = NULL, " +
                      "owner_id = NULL, assigned_at = NULL, is_active = 1, join_form = TRUE, " +
                      "stamp_allowed = FALSE, scratch_allowed = FALSE, geo_check = FALSE, shop_lat = NULL, shop_lng = NULL, " +
                      "link_order = NULL, wifi_name = NULL, wifi_password = NULL WHERE id = ?";
@@ -460,14 +460,14 @@ public class ReviewScannerDAO {
     /** "google_review_url = ?, ..." in the order bindLinks() fills them. */
     private static final String LINK_COLUMNS =
         "google_review_url = ?, instagram_url = ?, facebook_url = ?, youtube_url = ?, whatsapp_url = ?, " +
-        "swiggy_url = ?, zomato_url = ?, ownly_url = ?";
+        "swiggy_url = ?, zomato_url = ?, ownly_url = ?, chat_url = ?";
 
     /** Binds every link column; returns the next parameter index. */
     private static int bindLinks(PreparedStatement ps, int start, Map<ReviewPlatform, String> links)
             throws SQLException {
         ReviewPlatform[] order = { ReviewPlatform.GOOGLE, ReviewPlatform.INSTAGRAM, ReviewPlatform.FACEBOOK,
                                    ReviewPlatform.YOUTUBE, ReviewPlatform.WHATSAPP, ReviewPlatform.SWIGGY,
-                                   ReviewPlatform.ZOMATO, ReviewPlatform.OWNLY };
+                                   ReviewPlatform.ZOMATO, ReviewPlatform.OWNLY, ReviewPlatform.CHAT };
         for (ReviewPlatform p : order) ps.setString(start++, links.get(p));
         return start;
     }
@@ -515,6 +515,7 @@ public class ReviewScannerDAO {
         s.setLink(ReviewPlatform.SWIGGY, rs.getString("swiggy_url"));
         s.setLink(ReviewPlatform.ZOMATO, rs.getString("zomato_url"));
         s.setLink(ReviewPlatform.OWNLY,  rs.getString("ownly_url"));
+        s.setLink(ReviewPlatform.CHAT,   rs.getString("chat_url"));
         s.setPhones(rs.getString("phones"));
         s.setLinkOrder(rs.getString("link_order"));
         s.setWifiName(rs.getString("wifi_name"));

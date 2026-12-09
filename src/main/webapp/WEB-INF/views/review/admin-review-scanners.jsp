@@ -238,6 +238,7 @@
                             data-swiggy="<c:out value="${s.linksByKey.swiggy}"/>"
                             data-zomato="<c:out value="${s.linksByKey.zomato}"/>"
                             data-ownly="<c:out value="${s.linksByKey.ownly}"/>"
+                            data-chat="<c:out value="${s.linksByKey.chat}"/>"
                             data-phones="<c:out value="${empty s.phones ? '' : s.phones}"/>"
                             data-owner-name="<c:out value="${empty s.ownerName ? '' : s.ownerName}"/>"
                             data-login="<c:out value="${empty s.loginPhone ? '' : s.loginPhone}"/>"
@@ -409,6 +410,10 @@
                 <label><span class="link-pos"></span>Ownly <span class="link-move"><button type="button" onclick="moveLink(this,-1)" title="Move up">&uarr;</button><button type="button" onclick="moveLink(this,1)" title="Move down">&darr;</button></span></label>
                 <input type="text" name="ownly" id="assign-ownly" maxlength="500" placeholder="Ownly / Rapido share link">
             </div>
+            <div class="form-group link-row" data-key="chat">
+                <label><span class="link-pos"></span>Chat on WhatsApp <span class="link-move"><button type="button" onclick="moveLink(this,-1)" title="Move up">&uarr;</button><button type="button" onclick="moveLink(this,1)" title="Move down">&darr;</button></span></label>
+                <input type="text" name="chat" id="assign-chat" maxlength="500" placeholder="Shop's WhatsApp number, e.g. 98765 43210">
+            </div>
             <div class="form-group link-row" data-key="wifi">
                 <label><span class="link-pos"></span>Free WiFi <span class="link-move"><button type="button" onclick="moveLink(this,-1)" title="Move up">&uarr;</button><button type="button" onclick="moveLink(this,1)" title="Move down">&darr;</button></span></label>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
@@ -522,11 +527,11 @@ function openAssignModal(row) {
     pb.innerHTML = '';
     (row.dataset.phones || '').split(',').filter(Boolean).forEach(function (p) { addPhoneBox('assignPhones', p); });
     if (!pb.children.length) addPhoneBox('assignPhones', '');
-    ['google', 'instagram', 'facebook', 'whatsapp', 'youtube', 'swiggy', 'zomato', 'ownly'].forEach(function (k) {
+    ['google', 'instagram', 'facebook', 'whatsapp', 'youtube', 'swiggy', 'zomato', 'ownly', 'chat'].forEach(function (k) {
         document.getElementById('assign-' + k).value = row.dataset[k] || '';
     });
     var box = document.getElementById('assignLinks');
-    (row.dataset.order || 'vip,google,instagram,facebook,whatsapp,youtube,swiggy,zomato,ownly,wifi').split(',').forEach(function (k) {
+    (row.dataset.order || 'vip,google,instagram,facebook,whatsapp,youtube,swiggy,zomato,ownly,chat,wifi').split(',').forEach(function (k) {
         var el = box.querySelector('.link-row[data-key="' + k + '"]');
         if (el) box.appendChild(el);                 // appending in order = sorting
     });

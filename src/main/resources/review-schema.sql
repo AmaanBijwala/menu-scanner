@@ -269,3 +269,10 @@ CREATE TABLE IF NOT EXISTS review_stamp_claims (
     redeemed_at  TIMESTAMP
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_review_stamp_claims_open ON review_stamp_claims (scanner_id, phone) WHERE redeemed_at IS NULL;
+
+-- ── 16. "Chat on WhatsApp" button ────────────────────────────────────────────
+-- A wa.me link to the shop's own WhatsApp number (the owner types just the number).
+ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS chat_url VARCHAR(500);
+ALTER TABLE review_clicks DROP CONSTRAINT IF EXISTS chk_review_clicks_platform;
+ALTER TABLE review_clicks ADD CONSTRAINT chk_review_clicks_platform
+    CHECK (platform IN ('GOOGLE', 'INSTAGRAM', 'FACEBOOK', 'WHATSAPP', 'YOUTUBE', 'SWIGGY', 'ZOMATO', 'OWNLY', 'CHAT', 'WIFI', 'CALL'));

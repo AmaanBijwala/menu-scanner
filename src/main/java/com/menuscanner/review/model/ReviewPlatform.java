@@ -18,7 +18,9 @@ public enum ReviewPlatform {
     SWIGGY   ("Swiggy",    "Order on Swiggy",        Set.of("swiggy.com", "swiggy.in", "swig.gy")),
     ZOMATO   ("Zomato",    "Order on Zomato",        Set.of("zomato.com", "zoma.to")),
     /** Rapido's Ownly has no fixed web domain we can check, so any https link is accepted. */
-    OWNLY    ("Ownly",     "Order on Ownly",         Set.of());
+    OWNLY    ("Ownly",     "Order on Ownly",         Set.of()),
+    /** The shop's own WhatsApp number as a wa.me chat link (owners type just the number). */
+    CHAT     ("WhatsApp chat", "Chat on WhatsApp",   Set.of("wa.me", "api.whatsapp.com"));
 
     private final String label;
     private final String callToAction;
@@ -47,6 +49,7 @@ public enum ReviewPlatform {
             case SWIGGY    -> "https://www.swiggy.com/city/mumbai/your-restaurant-...";
             case ZOMATO    -> "https://www.zomato.com/mumbai/your-restaurant/order";
             case OWNLY     -> "Your Ownly / Rapido share link";
+            case CHAT      -> "WhatsApp number, e.g. 98765 43210";
         };
     }
 
@@ -70,6 +73,12 @@ public enum ReviewPlatform {
         if (input == null || input.isBlank()) return null;
         String s = input.trim();
 
+        if (this == CHAT && s.matches("[+0-9 ()-]{3,20}")) {          // a plain phone number
+            String phone = ReviewOwner.normalizePhone(s);
+            if (phone == null || !phone.matches("[6-9]\\d{9}"))
+                throw new IllegalArgumentException("WhatsApp number should be a 10-digit mobile number");
+            return "https://wa.me/91" + phone;
+        }
         if (this == INSTAGRAM && s.matches("@?[A-Za-z0-9._]{1,30}")) {
             return "https://www.instagram.com/" + s.replaceFirst("^@", "") + "/";
         }
