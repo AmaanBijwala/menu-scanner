@@ -230,6 +230,7 @@ public class ReviewRedirectServlet extends HttpServlet {
             c.setPhone(phone);
             c.setConsentWhatsapp(true);
             boolean isNew = contactDAO.save(c);
+            if (isNew && !preview(req)) com.menuscanner.review.ReviewNotify.vipJoined(scanner, c);
             resp.getWriter().write("{\"ok\":true,\"already\":" + !isNew + "}");
         } catch (SQLException e) {
             getServletContext().log("Review join form save failed", e);
@@ -252,4 +253,9 @@ public class ReviewRedirectServlet extends HttpServlet {
             throw new IllegalStateException(e);   // SHA-256 is always available
         }
     }
+
+    private static boolean preview(jakarta.servlet.http.HttpServletRequest req) {
+        return req.getParameter("preview") != null;
+    }
+
 }

@@ -47,6 +47,12 @@ public class ReviewOwnerLoginServlet extends HttpServlet {
                 session.removeAttribute(ReviewOwnerAuthFilter.SESSION_OWNER_ID);
                 session.removeAttribute("reviewOwnerPhone");
             }
+            com.menuscanner.util.AppLogin.forget(req, resp, com.menuscanner.util.AppLogin.OWNER_COOKIE);
+            String pushToken = ReviewOwnerAuthFilter.pushTokenCookie(req);
+            if (pushToken != null) {
+                try { new com.menuscanner.review.dao.ReviewPushDAO().deleteToken(pushToken); }
+                catch (java.sql.SQLException ignored) { /* the token goes stale anyway */ }
+            }
             resp.sendRedirect(req.getContextPath() + "/review/login?loggedOut=1");
             return;
         }
@@ -81,6 +87,7 @@ public class ReviewOwnerLoginServlet extends HttpServlet {
             session.setAttribute(ReviewOwnerAuthFilter.SESSION_OWNER_ID, owner.getId());
             session.setAttribute("reviewOwnerPhone", owner.getPhone());
             session.setMaxInactiveInterval(60 * 60 * 8);   // owners check on their phone; keep it easy
+            com.menuscanner.util.AppLogin.rememberOwner(req, resp, owner.getId(), owner.getPasswordHash());
             resp.sendRedirect(req.getContextPath() + "/review/dashboard");
         } catch (SQLException e) {
             getServletContext().log("Review owner login error", e);

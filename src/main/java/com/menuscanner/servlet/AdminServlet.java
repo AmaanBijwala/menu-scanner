@@ -105,6 +105,7 @@ public class AdminServlet extends HttpServlet {
                 case "logout" -> {
                     var session = req.getSession(false);
                     if (session != null) session.invalidate();
+                    com.menuscanner.util.AppLogin.forget(req, resp, com.menuscanner.util.AppLogin.ADMIN_COOKIE);
                     resp.sendRedirect(req.getContextPath() + "/admin/login");
                 }
 

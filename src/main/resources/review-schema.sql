@@ -276,3 +276,20 @@ ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS chat_url VARCHAR(500);
 ALTER TABLE review_clicks DROP CONSTRAINT IF EXISTS chk_review_clicks_platform;
 ALTER TABLE review_clicks ADD CONSTRAINT chk_review_clicks_platform
     CHECK (platform IN ('GOOGLE', 'INSTAGRAM', 'FACEBOOK', 'WHATSAPP', 'YOUTUBE', 'SWIGGY', 'ZOMATO', 'OWNLY', 'CHAT', 'WIFI', 'CALL'));
+
+-- ── 17. Push notifications to the owners' Android app ───────────────────────
+-- One row per app install (Firebase token). The app sends its token in the tsa_push cookie; the
+-- owner dashboard saves it for the logged-in owner, and owner logout removes it.
+CREATE TABLE IF NOT EXISTS review_push_tokens (
+    token       VARCHAR(400)  PRIMARY KEY,
+    owner_id    BIGINT        NOT NULL REFERENCES review_owners(id) ON DELETE CASCADE,
+    created_at  TIMESTAMP     DEFAULT (NOW() AT TIME ZONE 'Asia/Kolkata') NOT NULL,
+    last_seen   TIMESTAMP     DEFAULT (NOW() AT TIME ZONE 'Asia/Kolkata') NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_review_push_tokens_owner ON review_push_tokens (owner_id);
+
+-- One row per day the 9 PM "Today at ..." summary was sent (DailySummaryJob), so it goes out once.
+CREATE TABLE IF NOT EXISTS review_push_daily (
+    day      DATE       PRIMARY KEY,
+    sent_at  TIMESTAMP  DEFAULT (NOW() AT TIME ZONE 'Asia/Kolkata') NOT NULL
+);

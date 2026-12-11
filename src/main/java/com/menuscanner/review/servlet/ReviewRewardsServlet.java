@@ -236,7 +236,9 @@ public class ReviewRewardsServlet extends HttpServlet {
                 c.setScannerId(scanner.getId());
                 c.setPhone(phone);
                 c.setConsentWhatsapp(true);
-                contactDAO.save(c);                         // they also join the VIP Club
+                if (contactDAO.save(c)) {                   // they also join the VIP Club
+                    com.menuscanner.review.ReviewNotify.vipJoined(scanner, c);
+                }
             }
         }
 
@@ -261,6 +263,9 @@ public class ReviewRewardsServlet extends HttpServlet {
                 r.setReward(p.getReward());
             } else {
                 r = rewardsDAO.collectStamp(scanner, p, phone);
+                if (r.isAdded() && r.isComplete()) {
+                    com.menuscanner.review.ReviewNotify.stampComplete(scanner, name, p.getReward(), r.getCode());
+                }
             }
             Map<String, Object> s = new LinkedHashMap<>();
             s.put("added", r.isAdded());
@@ -284,6 +289,9 @@ public class ReviewRewardsServlet extends HttpServlet {
                 else play.setOfferText(c.getOffers().get(0));
             } else {
                 play = rewardsDAO.play(scanner.getId(), c.getId(), phone, bill);
+                if (play != null && play.isWon() && !play.isAlready()) {
+                    com.menuscanner.review.ReviewNotify.scratchWin(scanner, name, play, rewardsDAO.activeCampaign(scanner.getId()));
+                }
             }
             if (play != null) {
                 Map<String, Object> s = new LinkedHashMap<>();

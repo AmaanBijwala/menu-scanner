@@ -28,6 +28,13 @@ public class AdminAuthFilter implements Filter {
         }
 
         HttpSession session = req.getSession(false);
+        if ((session == null || !Boolean.TRUE.equals(session.getAttribute("isAdmin")))
+                && com.menuscanner.util.AppLogin.adminFromCookie(req)) {   // Android app: "stay logged in"
+            session = req.getSession(true);
+            session.setAttribute("isAdmin", Boolean.TRUE);
+            session.setAttribute("adminEmail", "admin (app)");
+            session.setMaxInactiveInterval(3_600);
+        }
         if (session != null && Boolean.TRUE.equals(session.getAttribute("isAdmin"))) {
             chain.doFilter(request, response);
         } else {

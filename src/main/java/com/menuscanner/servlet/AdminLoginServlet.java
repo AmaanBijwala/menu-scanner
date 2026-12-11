@@ -65,6 +65,7 @@ public class AdminLoginServlet extends HttpServlet {
             session.setAttribute("isAdmin",    Boolean.TRUE);
             session.setAttribute("adminEmail", adminEmail);
             session.setMaxInactiveInterval(3_600); // 1 hour
+            com.menuscanner.util.AppLogin.rememberAdmin(req, resp);
             resp.sendRedirect(req.getContextPath() + "/admin/");
         } else {
             req.setAttribute("error", "Invalid admin credentials.");
