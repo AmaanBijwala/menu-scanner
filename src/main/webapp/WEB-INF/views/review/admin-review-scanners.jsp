@@ -246,6 +246,7 @@
                             data-order="${s.linkOrderKeys}"
                             data-wifi-name="<c:out value="${empty s.wifiName ? '' : s.wifiName}"/>"
                             data-wifi-pass="<c:out value="${empty s.wifiPassword ? '' : s.wifiPassword}"/>"
+                            data-upi="<c:out value="${empty s.upiId ? '' : s.upiId}"/>"
                             data-stamp="${s.stampAllowed}" data-scratch="${s.scratchAllowed}" data-geo="${s.geoCheck}"
                             data-loc="${empty s.shopLat ? '' : s.shopLat}${empty s.shopLat ? '' : ', '}${empty s.shopLng ? '' : s.shopLng}"
                             data-scan-url="<c:out value="${scanUrls[s.id]}"/>">
@@ -272,12 +273,13 @@
                             <td class="col-phone"><c:out value="${empty s.ownerPhone ? '—' : s.ownerPhone}"/></td>
                             <td class="col-url url-cell">
                                 <c:choose>
-                                    <c:when test="${s.linkCount > 0 or s.hasWifi}">
+                                    <c:when test="${s.linkCount > 0 or s.hasWifi or s.hasPay}">
                                         <c:forEach var="e" items="${s.links}">
                                             <a class="link-chip" href="<c:out value="${e.value}"/>" target="_blank" rel="noopener noreferrer"><c:out value="${e.key.label}"/></a>
                                         </c:forEach>
                                         <c:if test="${s.hasWifi}"><span class="link-chip" title="<c:out value="${s.wifiName}"/>">&#128246; WiFi</span></c:if>
-                                        <div style="font-size:0.68rem" class="muted">${s.linkCount == 1 and not s.joinForm and not s.hasWifi ? 'Direct redirect' : 'Choice page'}${s.joinForm ? ' + join form' : ''}</div>
+                                        <c:if test="${s.hasPay}"><span class="link-chip" title="<c:out value="${s.upiId}"/>">&#8377; Pay</span></c:if>
+                                        <div style="font-size:0.68rem" class="muted">${s.linkCount == 1 and not s.joinForm and not s.hasWifi and not s.hasPay ? 'Direct redirect' : 'Choice page'}${s.joinForm ? ' + join form' : ''}</div>
                                     </c:when>
                                     <c:otherwise><span class="muted">${s.assigned and s.joinForm ? "VIP Club form only (owner adds links)" : "—"}</span></c:otherwise>
                                 </c:choose>
@@ -422,6 +424,11 @@
                 </div>
                 <div class="field-hint">Customers see the name and password with a Copy button. Use the <b>guest</b> WiFi only. The owner can change it from their dashboard.</div>
             </div>
+            <div class="form-group link-row" data-key="pay">
+                <label><span class="link-pos"></span>Pay now (UPI), always at the top</label>
+                <input type="text" name="upiId" id="assignUpi" maxlength="64" placeholder="UPI ID, e.g. orastay@okicici" autocomplete="off">
+                <div class="field-hint">Shows a <b>Pay now</b> button: opens GPay / PhonePe / Paytm with this UPI ID, plus Copy and a QR. Empty = no button.</div>
+            </div>
             </div>
 
 
@@ -531,13 +538,14 @@ function openAssignModal(row) {
         document.getElementById('assign-' + k).value = row.dataset[k] || '';
     });
     var box = document.getElementById('assignLinks');
-    (row.dataset.order || 'vip,google,instagram,facebook,whatsapp,youtube,swiggy,zomato,ownly,chat,wifi').split(',').forEach(function (k) {
+    (row.dataset.order || 'vip,google,instagram,facebook,whatsapp,youtube,swiggy,zomato,ownly,chat,wifi,pay').split(',').forEach(function (k) {
         var el = box.querySelector('.link-row[data-key="' + k + '"]');
         if (el) box.appendChild(el);                 // appending in order = sorting
     });
     numberLinks();
     document.getElementById('assignWifiName').value = row.dataset.wifiName || '';
     document.getElementById('assignWifiPass').value = row.dataset.wifiPass || '';
+    document.getElementById('assignUpi').value = row.dataset.upi || '';
     document.getElementById('assignOwnerName').value = row.dataset.ownerName || '';
     document.getElementById('assignJoin').checked = row.dataset.join === 'true';
     var pw = document.getElementById('assignPassword');

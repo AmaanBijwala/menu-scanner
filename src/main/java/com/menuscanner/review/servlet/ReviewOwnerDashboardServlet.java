@@ -287,6 +287,13 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                     return;
                 }
                 if (wifiName == null) wifiPass = null;
+                String upiId;
+                try {
+                    upiId = ReviewAdminServlet.upiId(req.getParameter("upiId"));
+                } catch (IllegalArgumentException e) {
+                    resp.sendRedirect(back + "&error=" + encode(e.getMessage()));
+                    return;
+                }
                 String callPhones;
                 try {
                     callPhones = VipFields.callPhones(req.getParameterValues("callPhone"));
@@ -295,13 +302,14 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                     return;
                 }
                 ReviewScanner target = scannerDAO.findById(id);
-                if (links.isEmpty() && wifiName == null && (target == null || !target.isJoinForm())) {
+                if (links.isEmpty() && wifiName == null && upiId == null && (target == null || !target.isJoinForm())) {
                     resp.sendRedirect(back + "&error=" + encode("Keep at least one link, otherwise the QR has nowhere to go."));
                     return;
                 }
                 boolean ok = scannerDAO.updateLinksForOwner(id, ownerId, links)
                           && scannerDAO.updateWifiForOwner(id, ownerId, wifiName, wifiPass)
-                          && scannerDAO.updatePhonesForOwner(id, ownerId, callPhones);
+                          && scannerDAO.updatePhonesForOwner(id, ownerId, callPhones)
+                          && scannerDAO.updateUpiForOwner(id, ownerId, upiId);
                 String order = req.getParameter("linkOrder");
                 if (ok && order != null && !order.isBlank()) {
                     ok = scannerDAO.updateLinkOrderForOwner(id, ownerId, ReviewAdminServlet.parseLinkOrder(order));

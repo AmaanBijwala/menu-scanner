@@ -38,6 +38,7 @@ public class ReviewScanner {
     private String    linkOrder;       // e.g. "INSTAGRAM,VIP,GOOGLE,WIFI"; null = default order
     private String    wifiName;        // guest WiFi shown on the scan page (null = no WiFi button)
     private String    wifiPassword;    // null/empty = open network
+    private String    upiId;           // UPI ID for the "Pay now" button (null = no button)
     private Timestamp assignedAt;
     private Timestamp createdAt;
 
@@ -54,7 +55,7 @@ public class ReviewScanner {
      * join form (the owner may add links later, until then the page shows just the form).
      */
     public boolean isAssigned() {
-        return businessName != null && !businessName.isBlank() && (joinForm || isHasWifi() || !getLinks().isEmpty());
+        return businessName != null && !businessName.isBlank() && (joinForm || isHasWifi() || isHasPay() || !getLinks().isEmpty());
     }
 
     /** Configured links only, in the admin's display order (top of the scan page first). */
@@ -70,6 +71,7 @@ public class ReviewScanner {
     /** Stand for the VIP Club form / rewards box and the guest WiFi button in link_order. */
     public static final String VIP  = "VIP";
     public static final String WIFI = "WIFI";
+    public static final String PAY  = "PAY";
 
     /** Every platform in display order (VIP and WiFi left out). */
     public List<ReviewPlatform> getPlatformOrder() {
@@ -87,7 +89,7 @@ public class ReviewScanner {
         if (order != null) {
             for (String part : order.split(",")) {
                 String name = part.trim().toUpperCase(java.util.Locale.ROOT);
-                boolean known = VIP.equals(name) || WIFI.equals(name) || ReviewPlatform.fromKey(name) != null;
+                boolean known = VIP.equals(name) || WIFI.equals(name) || PAY.equals(name) || ReviewPlatform.fromKey(name) != null;
                 if (known && !list.contains(name)) list.add(name);
             }
         }
@@ -96,13 +98,14 @@ public class ReviewScanner {
             if (!list.contains(p.name())) list.add(p.name());
         }
         if (!list.contains(WIFI)) list.add(WIFI);
+        if (!list.contains(PAY)) list.add(PAY);
         return list;
     }
 
     public static List<ReviewPlatform> orderOf(String order) {
         List<ReviewPlatform> list = new ArrayList<>();
         for (String name : orderNames(order)) {
-            if (!VIP.equals(name) && !WIFI.equals(name)) list.add(ReviewPlatform.valueOf(name));
+            if (!VIP.equals(name) && !WIFI.equals(name) && !PAY.equals(name)) list.add(ReviewPlatform.valueOf(name));
         }
         return list;
     }
@@ -110,13 +113,15 @@ public class ReviewScanner {
     /**
      * What the scan page shows, top to bottom, as lower-case keys: "vip" (always listed, the
      * page decides whether the VIP form or the rewards box is on), each platform with a link,
-     * and "wifi" when a WiFi name is set.
+     * and "wifi" when a WiFi name is set. "pay" (UPI ID set) always comes first, whatever the order.
      */
     public List<String> getDisplayKeys() {
         List<String> keys = new ArrayList<>();
+        if (isHasPay()) keys.add("pay");
         for (String name : orderNames(linkOrder)) {
             boolean show = VIP.equals(name) ? true
                          : WIFI.equals(name) ? isHasWifi()
+                         : PAY.equals(name)  ? false
                          : notBlank(getLink(ReviewPlatform.valueOf(name)));
             if (show) keys.add(name.toLowerCase(java.util.Locale.ROOT));
         }
@@ -152,6 +157,39 @@ public class ReviewScanner {
     public void setWifiName(String n)           { this.wifiName = n; }
     public String getWifiPassword()             { return wifiPassword; }
     public void setWifiPassword(String p)       { this.wifiPassword = p; }
+
+    public boolean isHasPay()                   { return notBlank(upiId); }
+    public String getUpiId()                    { return upiId; }
+    public void setUpiId(String u)              { this.upiId = u; }
+
+    /** upi://pay link that opens GPay / PhonePe / Paytm with this shop filled in (no amount). */
+    public String getUpiLink() {
+        return isHasPay() ? "upi://pay?" + upiQuery() : null;
+    }
+
+    /**
+     * App-specific links for the small buttons under "Pay now". Android's upi:// chooser leaves
+     * out apps such as PhonePe and Paytm when the link comes from a browser; their own schemes
+     * still open them (and also work on iPhone, which has no upi:// chooser).
+     */
+    public String getUpiGpayLink()    { return isHasPay() ? "tez://upi/pay?" + upiQuery() : null; }
+    public String getUpiPhonepeLink() { return isHasPay() ? "phonepe://pay?" + upiQuery() : null; }
+    public String getUpiPaytmLink()   { return isHasPay() ? "paytmmp://pay?" + upiQuery() : null; }
+    /** Android intent links: the upi:// payment sent to that one app (BHIM, Amazon Pay). */
+    public String getUpiBhimLink()    { return upiIntent("in.org.npci.upiapp"); }
+    public String getUpiAmazonLink()  { return upiIntent("in.amazon.mShop.android.shopping"); }
+
+    private String upiIntent(String pkg) {
+        return isHasPay() ? "intent://pay?" + upiQuery() + "#Intent;scheme=upi;package=" + pkg + ";end" : null;
+    }
+
+    private String upiQuery() {
+        return "pa=" + enc(upiId.trim()) + "&pn=" + enc(businessName == null ? "" : businessName) + "&cu=INR";
+    }
+
+    private static String enc(String s) {
+        return java.net.URLEncoder.encode(s, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20").replace("%40", "@");
+    }
 
     private static boolean notBlank(String s)   { return s != null && !s.isBlank(); }
 

@@ -293,3 +293,11 @@ CREATE TABLE IF NOT EXISTS review_push_daily (
     day      DATE       PRIMARY KEY,
     sent_at  TIMESTAMP  DEFAULT (NOW() AT TIME ZONE 'Asia/Kolkata') NOT NULL
 );
+
+-- ── 18. "Pay now" button (UPI) ──────────────────────────────────────────────
+-- The shop's UPI ID; the scan page opens any UPI app with it (upi://pay), shows it with Copy and as a QR.
+-- Taps are counted as PAY clicks; the payment itself happens in the UPI app and is not seen by us.
+ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS upi_id VARCHAR(64);
+ALTER TABLE review_clicks DROP CONSTRAINT IF EXISTS chk_review_clicks_platform;
+ALTER TABLE review_clicks ADD CONSTRAINT chk_review_clicks_platform
+    CHECK (platform IN ('GOOGLE', 'INSTAGRAM', 'FACEBOOK', 'WHATSAPP', 'YOUTUBE', 'SWIGGY', 'ZOMATO', 'OWNLY', 'CHAT', 'WIFI', 'CALL', 'PAY'));

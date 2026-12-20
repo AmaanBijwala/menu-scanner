@@ -34,6 +34,7 @@ import java.util.regex.Pattern;
  *                           unassigned / paused  → info page (sales pitch for unassigned stickers)
  * /s/{code}/go/{platform}   from the choose page → count the trip to that app, 302 to it
  * /s/{code}/go/wifi         the WiFi button (details are on the page) → count the tap, 204
+ * /s/{code}/go/pay          the "Pay now" button (UPI details are on the page) → count the tap, 204
  * POST /s/{code}/join       the "Join our VIP Club" form on the choose page → JSON
  * </pre>
  * With the join form switched on, the choose page is shown even for a single link.
@@ -113,6 +114,11 @@ public class ReviewRedirectServlet extends HttpServlet {
                 resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
                 return;
             }
+            if ("pay".equals(platformKey)) {                 // Pay button: the UPI app does the rest, we only count
+                if (count && scanner.isHasPay()) scannerDAO.recordPayTap(scanner.getId(), hash);
+                resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                return;
+            }
             if (platformKey != null) {                       // a button on the choose page
                 ReviewPlatform p = ReviewPlatform.fromKey(platformKey);
                 if (p == null || !links.containsKey(p)) {    // link removed since the page loaded
@@ -132,7 +138,7 @@ public class ReviewRedirectServlet extends HttpServlet {
                 getServletContext().log("Rewards lookup failed for " + code, e);
                 rewards = RewardsState.none();
             }
-            if (links.size() == 1 && !scanner.isJoinForm() && !rewards.isAny() && !scanner.isHasWifi()
+            if (links.size() == 1 && !scanner.isJoinForm() && !rewards.isAny() && !scanner.isHasWifi() && !scanner.isHasPay()
                     && scanner.getPhoneList().isEmpty()) {   // nothing to choose — go straight there
                 Map.Entry<ReviewPlatform, String> only = links.entrySet().iterator().next();
                 if (count) scannerDAO.recordClick(scanner.getId(), only.getKey(), hash);
@@ -146,6 +152,15 @@ public class ReviewRedirectServlet extends HttpServlet {
             req.setAttribute("preview",   req.getParameter("preview") != null);
             req.setAttribute("joinUrl",   req.getContextPath() + "/s/" + code + "/join");
             req.setAttribute("rewards",   rewards);
+            if (scanner.isHasPay()) {                        // QR of the same upi:// link, for paying from another phone
+                try {
+                    req.setAttribute("payQr", "data:image/png;base64,"
+                            + java.util.Base64.getEncoder().encodeToString(
+                                  com.menuscanner.util.QRGenerator.generatePng(scanner.getUpiLink(), 360)));
+                } catch (Exception e) {
+                    getServletContext().log("Pay QR failed for " + code, e);
+                }
+            }
             req.setAttribute("rewardsUrl", req.getContextPath() + "/rw/" + code
                     + (req.getParameter("preview") != null ? "?preview=1" : ""));
             req.getRequestDispatcher("/WEB-INF/views/review/choose-app.jsp").forward(req, resp);

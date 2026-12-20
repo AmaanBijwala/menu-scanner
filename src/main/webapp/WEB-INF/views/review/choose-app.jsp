@@ -165,6 +165,47 @@
         .app.wifi      { background: linear-gradient(120deg, #0284c7, #0ea5e9 60%, #22d3ee); --shadow: rgba(2, 132, 199, .55);
                          width: 100%; border: 0; font: inherit; cursor: pointer; }
 
+        /* Pay now: always on top, highlighted and pulsing so customers spot it */
+        .app.pay       { background: linear-gradient(120deg, #15803d, #16a34a 55%, #22c55e); --shadow: rgba(21, 128, 61, .6);
+                         border: 3px solid #fde047; padding-top: 1rem; padding-bottom: 1rem;
+                         animation: slideIn .6s cubic-bezier(.2,.9,.3,1.25) both, payPulse 1.4s ease-in-out 1.1s infinite; }
+        .app.pay .tile { background: #fde047; color: #14532d; font: 800 1.9rem/1 'Poppins', system-ui, sans-serif; }
+        .app.pay b     { font-size: 1.2rem; }
+        @keyframes payPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, .75), 0 12px 24px -12px rgba(21,128,61,.6); transform: scale(1); }
+            50%      { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0), 0 16px 30px -10px rgba(21,128,61,.7); transform: scale(1.03); }
+        }
+        @media (prefers-reduced-motion: reduce) { .app.pay { animation: none; } }
+        /* App picker inside the Pay sheet */
+        .pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem .5rem; margin: .4rem 0 1rem; }
+        .pay-app { display: flex; flex-direction: column; align-items: center; gap: .4rem; text-decoration: none;
+                   font: 600 .8rem 'Poppins', system-ui, sans-serif; color: var(--ink); text-align: center; }
+        .pay-app:active { transform: scale(.94); }
+        .pay-app .ico { width: 58px; height: 58px; border-radius: 16px; overflow: hidden; background: #fff;
+                        border: 1px solid #e5e7eb; box-shadow: 0 6px 14px -8px rgba(0,0,0,.35); }
+        .pay-app .ico img { width: 100%; height: 100%; display: block; }
+        .pay-amt { display: flex; align-items: center; gap: .4rem; margin: .2rem 0 .3rem; padding: .3rem .9rem;
+                   border: 2px solid #bbf7d0; border-radius: 14px; background: #f0fdf4; }
+        .pay-amt:focus-within { border-color: #16a34a; }
+        .pay-amt span { font: 800 1.5rem 'Poppins', system-ui, sans-serif; color: #15803d; }
+        .pay-amt input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; padding: .5rem 0;
+                         font: 700 1.3rem 'Poppins', system-ui, sans-serif; color: var(--ink); }
+        .pay-amt-hint { margin: 0 0 .5rem; font-size: .74rem; color: var(--muted); }
+        .amz-box { margin: -.2rem 0 1rem; padding: .8rem; border-radius: 16px; background: #fff7e6; border: 1.5px solid #fcd34d; }
+        .amz-box h3 { margin: 0 0 .5rem; font: 700 .92rem 'Poppins', system-ui, sans-serif; color: #232f3e; }
+        .amz-box .pay-amt { background: #fff; border-color: #fcd34d; }
+        .amz-box .pay-amt:focus-within { border-color: #f59e0b; }
+        .amz-go { display: block; margin-top: .3rem; padding: .85rem; border-radius: 14px; text-align: center; text-decoration: none;
+                  font: 700 .98rem 'Poppins', system-ui, sans-serif; color: #232f3e; background: #ffd814; }
+        .pay-app.amazon.on .ico { outline: 3px solid #f59e0b; outline-offset: 2px; }
+        .pay-amt-hint.err { color: #b91c1c; font-weight: 700; }
+        .pay-note { display: none; margin: -.3rem 0 .9rem; padding: .6rem .8rem; border-radius: 12px; background: #fef9c3;
+                    color: #713f12; font-size: .82rem; font-weight: 600; text-align: center; }
+        .pay-note.show { display: block; }
+        .pay-qr { text-align: center; margin: .2rem 0 .8rem; }
+        .pay-qr img { width: 180px; height: 180px; border-radius: 12px; border: 1px solid #e5e1f0; padding: 6px; background: #fff; }
+        .pay-qr p { margin: .35rem 0 0; font-size: .78rem; color: var(--muted); }
+
         /* WiFi details sheet */
         .wifi-row { display: flex; align-items: center; gap: .6rem; margin: 0 0 .7rem; padding: .75rem .9rem;
                     border-radius: 14px; background: #f4f2fa; }
@@ -216,8 +257,8 @@
             position: relative; display: flex; align-items: center; gap: .9rem; width: 100%;
             padding: 1rem 1rem 1rem .9rem; margin-bottom: .8rem; border: 0; border-radius: 20px;
             font: inherit; color: #fff; text-align: left; cursor: pointer; overflow: hidden; isolation: isolate;
-            background: linear-gradient(120deg, #1d1b2f, #3b1d5e 55%, #6a1b5f);
-            box-shadow: 0 16px 30px -14px rgba(106, 27, 95, .75);
+            background: linear-gradient(120deg, #4c0519, #881337 55%, #be123c);
+            box-shadow: 0 16px 30px -14px rgba(136, 19, 55, .75);
             animation: slideIn .6s .45s cubic-bezier(.2,.9,.3,1.25) both;
             transition: transform .18s ease;
         }
@@ -226,33 +267,33 @@
         .vip[hidden], .rw-gate[hidden] { display: none !important; }
         /* "At the shop?" button that unlocks the rewards link near the shop */
         .rw-gate-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: .55rem;
-                       padding: .95rem 1rem; border-radius: 20px; border: 2px dashed #6a1b5f; background: rgba(255,255,255,.75);
-                       color: #3b1d5e; font: 700 .98rem 'Poppins', system-ui, sans-serif; cursor: pointer; }
+                       padding: .95rem 1rem; border-radius: 20px; border: 2px dashed #881337; background: rgba(255,255,255,.75);
+                       color: #4c0519; font: 700 .98rem 'Poppins', system-ui, sans-serif; cursor: pointer; }
         .rw-gate-btn:disabled { opacity: .6; cursor: wait; }
-        .rw-gate-msg { margin: .5rem .2rem 0; font-size: .84rem; font-weight: 600; color: #6a1b5f; text-align: center; }
+        .rw-gate-msg { margin: .5rem .2rem 0; font-size: .84rem; font-weight: 600; color: #881337; text-align: center; }
         .vip:hover { transform: translateY(-3px); }
         .vip:active { transform: scale(.97); }
         .vip:focus-visible { outline: 3px solid #1d1b2f; outline-offset: 3px; }
-        /* spinning gold border */
+        /* spinning rose border (gold is kept for the Pay button) */
         .vip::before {
             content: ''; position: absolute; inset: -60%; z-index: -2;
-            background: conic-gradient(#ffd36e, #ff8a00, #d62976, #7b4bff, #ffd36e);
+            background: conic-gradient(#fda4af, #fff1f2, #e11d48, #fb7185, #fda4af);
             animation: spin 4s linear infinite;
         }
         .vip .face { position: absolute; inset: 2.5px; border-radius: 18px; z-index: -1;
-                     background: linear-gradient(120deg, #1d1b2f, #3b1d5e 55%, #6a1b5f); }
+                     background: linear-gradient(120deg, #4c0519, #881337 55%, #be123c); }
         .vip::after {
             content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-            background: linear-gradient(105deg, transparent 35%, rgba(255,211,110,.28) 50%, transparent 65%);
+            background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.25) 50%, transparent 65%);
             transform: translateX(-120%); animation: sweep 4s 1.2s ease-in-out infinite;
         }
-        .vip .tile { background: linear-gradient(135deg, #ffe08a, #ffb627); font-size: 1.6rem; animation: bob 2.4s ease-in-out infinite; }
+        .vip .tile { background: #fff; font-size: 1.6rem; animation: bob 2.4s ease-in-out infinite; }
         @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-6deg); } }
         .vip .txt b { font-size: 1.05rem; }
-        .vip .txt b em { font-style: normal; background: linear-gradient(90deg, #ffe08a, #ffb627); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .vip .txt b em { font-style: normal; background: linear-gradient(90deg, #ffe4e6, #fda4af); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .vip .badge { display: inline-block; margin-top: .3rem; font-size: .64rem; font-weight: 700; letter-spacing: .08em;
-                      padding: .15rem .5rem; border-radius: 999px; background: rgba(255,211,110,.18); color: #ffe08a; }
-        .vip .arrow { background: linear-gradient(135deg, #ffe08a, #ffb627); color: #3b1d5e; }
+                      padding: .15rem .5rem; border-radius: 999px; background: rgba(255,255,255,.18); color: #ffe4e6; }
+        .vip .arrow { background: #fff; color: #881337; }
         .vip.joined { background: linear-gradient(120deg, #0f5132, #198754); box-shadow: 0 16px 30px -14px rgba(25,135,84,.7); }
         .vip.joined .face { background: linear-gradient(120deg, #0f5132, #198754); }
         .vip.joined .arrow { background: #fff; color: #198754; animation: none; }
@@ -384,6 +425,16 @@
                 <span class="arrow" aria-hidden="true">&#10140;</span>
             </button>
                 </c:when>
+                <c:when test="${k eq 'pay'}">
+            <button type="button" class="app pay" id="payBtn" style="--i:${st.index}" aria-haspopup="dialog">
+                <span class="tile" aria-hidden="true">&#8377;</span>
+                <span class="txt">
+                    <b>&#8377; Pay now</b>
+                    <small>Tap to pay with GPay, PhonePe, Paytm or any UPI app</small>
+                </span>
+                <span class="arrow" aria-hidden="true">&#10140;</span>
+            </button>
+                </c:when>
                 <c:otherwise>
             <c:set var="p" value="${scanner.platformsByKey[k]}"/>
             <c:set var="iconKey" value="${p.key}"/>
@@ -469,6 +520,144 @@
         </div>
     </div>
 </div>
+</c:if>
+
+<c:if test="${scanner.hasPay}">
+<div class="sheet" id="paySheet" hidden>
+    <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+        <button type="button" class="sheet-close" id="payClose" aria-label="Close">&#10005;</button>
+        <h2 id="payTitle">&#8377; Pay <c:out value="${scanner.businessName}"/></h2>
+        <p class="lead">Choose your UPI app.</p>
+        <div class="pay-grid">
+            <a class="pay-app gpay" href="<c:out value='${scanner.upiGpayLink}'/>"><span class="ico"><img src="${pageContext.request.contextPath}/public/pay-icons/gpay.png" alt=""></span>GPay</a>
+            <a class="pay-app phonepe" href="<c:out value='${scanner.upiPhonepeLink}'/>"><span class="ico"><img src="${pageContext.request.contextPath}/public/pay-icons/phonepe.png" alt=""></span>PhonePe</a>
+            <a class="pay-app paytm" href="<c:out value='${scanner.upiPaytmLink}'/>"><span class="ico"><img src="${pageContext.request.contextPath}/public/pay-icons/paytm.png" alt=""></span>Paytm</a>
+            <a class="pay-app bhim" href="<c:out value='${scanner.upiBhimLink}'/>"><span class="ico"><img src="${pageContext.request.contextPath}/public/pay-icons/bhim.png" alt=""></span>BHIM</a>
+            <a class="pay-app amazon" id="payAmazon" href="<c:out value='${scanner.upiAmazonLink}'/>"><span class="ico"><img src="${pageContext.request.contextPath}/public/pay-icons/amazonpay.png" alt=""></span>Amazon Pay</a>
+            <a class="pay-app other" href="<c:out value='${scanner.upiLink}'/>"><span class="ico"><img src="${pageContext.request.contextPath}/public/pay-icons/upi.png" alt=""></span>Other UPI apps</a>
+        </div>
+        <div class="amz-box" id="amzBox" hidden>
+            <h3>Enter amount for Amazon Pay</h3>
+            <label class="pay-amt"><span>&#8377;</span><input type="text" id="payAmt" inputmode="decimal" maxlength="9"
+                   placeholder="Amount" autocomplete="off" aria-label="Amount in rupees"></label>
+            <p class="pay-amt-hint" id="payAmtHint" hidden></p>
+            <a class="amz-go" id="amzGo" href="#">Pay with Amazon Pay</a>
+        </div>
+        <p class="pay-note" id="payNote">App did not open? It may not be on this phone. Copy the UPI ID or scan the QR below.</p>
+        <div class="wifi-row">
+            <div><div class="k">UPI ID</div><div class="v" id="payUpi"><c:out value="${scanner.upiId}"/></div></div>
+            <button type="button" class="wifi-copy" data-copy="payUpi">Copy</button>
+        </div>
+        <c:if test="${not empty payQr}">
+        <div class="pay-qr">
+            <img src="${payQr}" alt="UPI QR code for <c:out value='${scanner.businessName}'/>">
+            <p>Or scan this from another phone</p>
+        </div>
+        </c:if>
+        <ol class="wifi-steps">
+            <li>After paying, show the payment screen to our staff</li>
+        </ol>
+        <button type="button" class="join-btn" id="payDone" style="background:#64748b">Close</button>
+    </div>
+</div>
+<script>
+(function () {
+    var btn = document.getElementById('payBtn'), sheet = document.getElementById('paySheet');
+    if (!btn || !sheet) return;
+    var note = document.getElementById('payNote');
+    var counted = false, left = false, timer = null;
+    function open() {
+        if (!counted) {                       // count the tap once per page view
+            counted = true;
+            try { fetch('${goBase}pay${preview ? '?preview=1' : ''}', { keepalive: true }); } catch (e) {}
+        }
+        note.classList.remove('show');
+        sheet.hidden = false;
+        requestAnimationFrame(function () { requestAnimationFrame(function () { sheet.classList.add('open'); }); });
+    }
+    function close() {
+        sheet.classList.remove('open');
+        setTimeout(function () { sheet.hidden = true; }, 300);
+    }
+    // Each app tile is that app's own link. If the screen is still ours after a moment, the app
+    // is probably not installed: point to the UPI ID and QR instead.
+    function markLeft() { left = true; if (timer) { clearTimeout(timer); timer = null; } }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) markLeft(); });
+    window.addEventListener('pagehide', markLeft);
+    window.addEventListener('blur', markLeft);
+    // Amazon Pay refuses a UPI link without an amount, so only that tile asks for one.
+    var amazon = document.getElementById('payAmazon'), amzBox = document.getElementById('amzBox');
+    var amt = document.getElementById('payAmt'), hint = document.getElementById('payAmtHint'), go = document.getElementById('amzGo');
+    var amazonBase = amazon.getAttribute('href');
+    function amount() {
+        var n = parseFloat((amt.value || '').replace(/[^0-9.]/g, ''));
+        return isFinite(n) && n >= 1 && n <= 100000 ? n.toFixed(2) : null;
+    }
+    function amazonHref(am) {
+        var cut = amazonBase.indexOf('#Intent');    // keep the #Intent;...;end tail last
+        return amazonBase.slice(0, cut) + '&am=' + am + amazonBase.slice(cut);
+    }
+    function showErr(t) { hint.textContent = t; hint.hidden = false; hint.classList.add('err'); }
+    amazon.addEventListener('click', function (e) {
+        e.preventDefault();
+        amzBox.hidden = false; amazon.classList.add('on'); note.classList.remove('show');
+        amzBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        setTimeout(function () { amt.focus(); }, 50);
+    });
+    amt.addEventListener('input', function () {
+        hint.hidden = true; hint.classList.remove('err');
+        var am = amount();
+        go.textContent = am ? 'Pay \u20B9' + am.replace(/\.00$/, '') + ' with Amazon Pay' : 'Pay with Amazon Pay';
+    });
+    function startFallback() {
+        left = false; note.classList.remove('show');
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { timer = null; if (!left && !document.hidden) note.classList.add('show'); }, 1800);
+    }
+    go.addEventListener('click', function (e) {
+        var am = amount();
+        if (!am) {
+            e.preventDefault();
+            showErr(amt.value.trim() ? 'Please enter a valid amount' : 'Amount is mandatory for Amazon Pay');
+            amt.focus();
+            return;
+        }
+        go.setAttribute('href', amazonHref(am));
+        startFallback();
+    });
+    sheet.querySelectorAll('.pay-app:not(.amazon)').forEach(function (a) {
+        a.addEventListener('click', function () {
+            left = false; note.classList.remove('show');
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(function () { timer = null; if (!left && !document.hidden) note.classList.add('show'); }, 1800);
+        });
+    });
+    btn.addEventListener('click', open);
+    document.getElementById('payClose').addEventListener('click', close);
+    document.getElementById('payDone').addEventListener('click', close);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
+    sheet.querySelectorAll('.wifi-copy').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var text = document.getElementById(b.dataset.copy).textContent;
+            var done = function () {
+                b.textContent = 'Copied ✓'; b.classList.add('done');
+                setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('done'); }, 2000);
+            };
+            var fallback = function () {
+                var t = document.createElement('textarea');
+                t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+                document.body.appendChild(t); t.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(t); done();
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done, fallback);
+            } else { fallback(); }
+        });
+    });
+})();
+</script>
 </c:if>
 
 <c:if test="${scanner.hasWifi}">

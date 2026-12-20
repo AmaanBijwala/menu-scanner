@@ -112,14 +112,14 @@ public class ReviewScannerDAO {
      */
     public void assign(long id, String businessName, String ownerPhone, Map<ReviewPlatform, String> links,
                        boolean joinForm, String linkOrder, String wifiName, String wifiPassword,
-                       String phones) throws SQLException {
+                       String upiId, String phones) throws SQLException {
         String sql =
             "UPDATE review_scanners SET " +
             "  assigned_at = CASE WHEN assigned_at IS NULL OR business_name IS DISTINCT FROM ? " +
             "                     THEN " + NOW_IST + " ELSE assigned_at END, " +
             "  business_name = ?, owner_phone = ?, " +
             "  " + LINK_COLUMNS + ", " +
-            "  join_form = ?, link_order = ?, wifi_name = ?, wifi_password = ?, phones = ? WHERE id = ?";
+            "  join_form = ?, link_order = ?, wifi_name = ?, wifi_password = ?, upi_id = ?, phones = ? WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, businessName);
@@ -130,6 +130,7 @@ public class ReviewScannerDAO {
             ps.setString(i++, linkOrder);
             ps.setString(i++, wifiName);
             ps.setString(i++, wifiPassword);
+            ps.setString(i++, upiId);
             ps.setString(i++, phones);
             ps.setLong(i, id);
             ps.executeUpdate();
@@ -190,6 +191,18 @@ public class ReviewScannerDAO {
         }
     }
 
+    /** The owner changing the UPI ID behind the "Pay now" button (null = no button). */
+    public boolean updateUpiForOwner(long id, long ownerId, String upiId) throws SQLException {
+        String sql = "UPDATE review_scanners SET upi_id = ? WHERE id = ? AND owner_id = ? AND business_name IS NOT NULL";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, upiId);
+            ps.setLong(2, id);
+            ps.setLong(3, ownerId);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     /** Links a scanner to an owner login (null = no login). */
     public void setOwner(long id, Long ownerId) throws SQLException {
         String sql = "UPDATE review_scanners SET owner_id = ? WHERE id = ?";
@@ -223,7 +236,7 @@ public class ReviewScannerDAO {
                      "swiggy_url = NULL, zomato_url = NULL, ownly_url = NULL, chat_url = NULL, phones = NULL, " +
                      "owner_id = NULL, assigned_at = NULL, is_active = 1, join_form = TRUE, " +
                      "stamp_allowed = FALSE, scratch_allowed = FALSE, geo_check = FALSE, shop_lat = NULL, shop_lng = NULL, " +
-                     "link_order = NULL, wifi_name = NULL, wifi_password = NULL WHERE id = ?";
+                     "link_order = NULL, wifi_name = NULL, wifi_password = NULL, upi_id = NULL WHERE id = ?";
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
             try (PreparedStatement ps = conn.prepareStatement(sql);
@@ -278,6 +291,11 @@ public class ReviewScannerDAO {
     /** A tap on the scan page's WiFi button (shown as "WiFi" in the owner's analytics). */
     public void recordWifiTap(long scannerId, String visitorHash) {
         recordTap(scannerId, "WIFI", visitorHash);
+    }
+
+    /** A tap on the scan page's "Pay now" button (the payment itself happens in the UPI app, unseen). */
+    public void recordPayTap(long scannerId, String visitorHash) {
+        recordTap(scannerId, "PAY", visitorHash);
     }
 
     /** A tap on one of the call chips at the top of the scan page. */
@@ -388,7 +406,7 @@ public class ReviewScannerDAO {
         int[] daily  = new int[month.lengthOfMonth()];
         int[] dow    = new int[7];
         int[] blocks = new int[12];
-        int total = 0, previous = 0, wifiTaps = 0, callTaps = 0;
+        int total = 0, previous = 0, wifiTaps = 0, callTaps = 0, payTaps = 0;
         Map<ReviewPlatform, Integer> clicks = new EnumMap<>(ReviewPlatform.class);
 
         String scanSql =
@@ -428,6 +446,7 @@ public class ReviewScannerDAO {
                     while (rs.next()) {
                         if ("WIFI".equals(rs.getString("platform"))) { wifiTaps = rs.getInt("cnt"); continue; }
                         if ("CALL".equals(rs.getString("platform"))) { callTaps = rs.getInt("cnt"); continue; }
+                        if ("PAY".equals(rs.getString("platform")))  { payTaps  = rs.getInt("cnt"); continue; }
                         ReviewPlatform p = platformOrNull(rs.getString("platform"));
                         if (p != null) clicks.put(p, rs.getInt("cnt"));
                     }
@@ -439,6 +458,7 @@ public class ReviewScannerDAO {
         ReviewAnalytics a = new ReviewAnalytics(total, previous, daily, dow, blocks, clicks, scanner, monthShort);
         a.setWifiTaps(wifiTaps);
         a.setCallTaps(callTaps);
+        a.setPayTaps(payTaps);
         return a;
     }
 
@@ -520,6 +540,7 @@ public class ReviewScannerDAO {
         s.setLinkOrder(rs.getString("link_order"));
         s.setWifiName(rs.getString("wifi_name"));
         s.setWifiPassword(rs.getString("wifi_password"));
+        s.setUpiId(rs.getString("upi_id"));
         long ownerId = rs.getLong("owner_id");
         s.setOwnerId(rs.wasNull() ? null : ownerId);
         s.setLoginPhone(rs.getString("login_phone"));

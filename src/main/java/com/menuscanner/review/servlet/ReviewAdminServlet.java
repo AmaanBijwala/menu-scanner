@@ -134,6 +134,13 @@ public class ReviewAdminServlet extends HttpServlet {
                         return;
                     }
                     if (wifiName == null) wifiPass = null;
+                    String upiId;
+                    try {
+                        upiId = upiId(req.getParameter("upiId"));
+                    } catch (IllegalArgumentException e) {
+                        resp.sendRedirect(redirect + "?error=" + encode(e.getMessage()));
+                        return;
+                    }
                     String callPhones;
                     try {
                         callPhones = com.menuscanner.review.VipFields.callPhones(req.getParameterValues("callPhone"));
@@ -141,7 +148,7 @@ public class ReviewAdminServlet extends HttpServlet {
                         resp.sendRedirect(redirect + "?error=" + encode(e.getMessage()));
                         return;
                     }
-                    if (links.isEmpty() && !joinForm && wifiName == null) {
+                    if (links.isEmpty() && !joinForm && wifiName == null && upiId == null) {
                         resp.sendRedirect(redirect + "?error=" + encode("Add at least one link (Google, Instagram, Swiggy...), the WiFi, or switch on the VIP Club form"));
                         return;
                     }
@@ -158,7 +165,7 @@ public class ReviewAdminServlet extends HttpServlet {
 
                     ReviewScanner before = scannerDAO.findById(id);
                     scannerDAO.assign(id, name, phone, links, joinForm, parseLinkOrder(req.getParameter("linkOrder")),
-                                      wifiName, wifiPass, callPhones);
+                                      wifiName, wifiPass, upiId, callPhones);
 
                     String note = "";
                     if (wantsLogin) {
@@ -264,6 +271,22 @@ public class ReviewAdminServlet extends HttpServlet {
         if (password != null && (password.length() < 8 || password.length() > 63))
             return "WiFi password should be 8 to 63 characters (leave it empty for an open WiFi)";
         return null;
+    }
+
+    private static final java.util.regex.Pattern UPI_ID =
+            java.util.regex.Pattern.compile("^[A-Za-z0-9._-]{2,50}@[A-Za-z][A-Za-z0-9.]{1,30}$");
+
+    /**
+     * Shared with the owner dashboard: the "Pay now" UPI ID (e.g. orastay@okicici), spaces
+     * removed, or null when empty. Throws IllegalArgumentException with a message to show.
+     */
+    public static String upiId(String raw) {
+        if (raw == null) return null;
+        String s = raw.replaceAll("\\s+", "");
+        if (s.isEmpty()) return null;
+        if (!UPI_ID.matcher(s).matches())
+            throw new IllegalArgumentException("UPI ID looks wrong. It should look like name@okicici or 9876543210@ybl");
+        return s;
     }
 
     private String trimToNull(String s) {

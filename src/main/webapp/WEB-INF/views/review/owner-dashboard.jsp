@@ -595,6 +595,9 @@
             <c:if test="${not empty current.phoneList or a.callTaps > 0}">
                 <p class="hint" style="margin:.8rem 0 0">&#128222; Call buttons tapped <b style="color:var(--on-surface)">${a.callTaps}</b> time${a.callTaps == 1 ? '' : 's'} this month.</p>
             </c:if>
+            <c:if test="${current.hasPay or a.payTaps > 0}">
+                <p class="hint" style="margin:.8rem 0 0">&#8377; Pay now tapped <b style="color:var(--on-surface)">${a.payTaps}</b> time${a.payTaps == 1 ? '' : 's'} this month.</p>
+            </c:if>
             <c:if test="${current.hasWifi or a.wifiTaps > 0}">
                 <p class="hint" style="margin:.8rem 0 0">&#128246; WiFi details opened <b style="color:var(--on-surface)">${a.wifiTaps}</b> time${a.wifiTaps == 1 ? '' : 's'} this month.</p>
             </c:if>
@@ -890,8 +893,8 @@
                 <span style="font-size:1.3rem" aria-hidden="true">&#128073;</span>
                 <span>
                     <c:choose>
-                        <c:when test="${current.linkCount == 1 and not current.joinForm and not current.hasWifi}">Customers go <b>straight to <c:forEach var="e" items="${current.links}"><c:out value="${e.key.label}"/></c:forEach></b> when they scan.</c:when>
-                        <c:when test="${current.linkCount == 0 and not current.hasWifi}">Customers see just the <b>&ldquo;Join our VIP Club&rdquo;</b> form. Add your links below to show those buttons too.</c:when>
+                        <c:when test="${current.linkCount == 1 and not current.joinForm and not current.hasWifi and not current.hasPay}">Customers go <b>straight to <c:forEach var="e" items="${current.links}"><c:out value="${e.key.label}"/></c:forEach></b> when they scan.</c:when>
+                        <c:when test="${current.linkCount == 0 and not current.hasWifi and not current.hasPay}">Customers see just the <b>&ldquo;Join our VIP Club&rdquo;</b> form. Add your links below to show those buttons too.</c:when>
                         <c:otherwise>Customers see a page with <b>${current.linkCount} button${current.linkCount == 1 ? '' : 's'}</b><c:if test="${current.joinForm}"> and the VIP Club form</c:if>.</c:otherwise>
                     </c:choose>
                     <a href="<c:out value="${previewUrl}"/>" target="_blank" rel="noopener" style="white-space:nowrap">Preview &#8599;</a>
@@ -907,7 +910,7 @@
                     <div class="link-field">
                         <div class="ic"><%@ include file="_platform-icon.jspf" %></div>
                         <label for="f-${p.key}"><c:out value="${p.label}"/><c:if test="${p.key eq 'google'}"> review link</c:if></label>
-                        <input type="${p.key eq 'instagram' ? 'text' : 'url'}" id="f-${p.key}" name="${p.key}" maxlength="500"
+                        <input type="${p.key eq 'instagram' ? 'text' : p.key eq 'chat' ? 'tel' : 'url'}" id="f-${p.key}" name="${p.key}" maxlength="500"
                                value="<c:out value="${current.linksByKey[p.key]}"/>"
                                placeholder="<c:out value="${p.placeholder}"/>">
                         <div class="fh">
@@ -937,6 +940,14 @@
                     </div>
                     <div class="fh">Customers see the name and password with a Copy button. Use your <b>guest</b> WiFi. Leave the name empty to hide the WiFi button.</div>
                 </div>
+                <c:set var="iconKey" value="pay"/>
+                <div class="link-field">
+                    <div class="ic"><%@ include file="_platform-icon.jspf" %></div>
+                    <label for="f-upi">UPI ID for the &ldquo;Pay now&rdquo; button</label>
+                    <input type="text" id="f-upi" name="upiId" maxlength="64" autocomplete="off"
+                           value="<c:out value="${current.upiId}"/>" placeholder="e.g. yourshop@okicici">
+                    <div class="fh">Customers tap <b>Pay now</b> to open GPay, PhonePe or Paytm with your UPI ID. Money comes straight to you; check your bank app or soundbox to confirm. Shown at the very top of your scan page. Leave it empty to hide the button.</div>
+                </div>
 
                 <h2 style="margin-top:1.4rem">Call numbers</h2>
                 <p class="hint">Shown as tap-to-call buttons at the top of your scan page. Mobile or landline with STD code, up to 5.</p>
@@ -963,6 +974,7 @@
                                 <c:set var="iconKey" value="wifi"/>
                                 <li data-key="wifi" class="${current.hasWifi ? '' : 'off'}"><span class="n"></span><%@ include file="_platform-icon.jspf" %>Free WiFi <span class="ord-move"><button type="button" onclick="moveOrd(this,-1)" aria-label="Move up">&uarr;</button><button type="button" onclick="moveOrd(this,1)" aria-label="Move down">&darr;</button></span></li>
                             </c:when>
+                            <c:when test="${k eq 'pay'}"></c:when><%-- Pay now always shows at the top --%>
                             <c:otherwise>
                                 <c:set var="iconKey" value="${k}"/>
                                 <li data-key="${k}" class="${empty current.linksByKey[k] ? 'off' : ''}"><span class="n"></span><%@ include file="_platform-icon.jspf" %><c:out value="${current.platformsByKey[k].label}"/> <span class="ord-move"><button type="button" onclick="moveOrd(this,-1)" aria-label="Move up">&uarr;</button><button type="button" onclick="moveOrd(this,1)" aria-label="Move down">&darr;</button></span></li>

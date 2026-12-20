@@ -60,6 +60,7 @@ public class ReviewAnalytics {
     private String busiestDay;
     private String busiestTime;
     private AppRow topApp;
+    private int payTaps;       // taps on the "Pay now" button (payments happen in the UPI app, not counted)
     private int wifiTaps;      // taps on the WiFi button (not a trip to an app, so not in totalClicks)
 
     /**
@@ -120,6 +121,8 @@ public class ReviewAnalytics {
     public String getBusiestTime()      { return busiestTime; }
     public AppRow getTopApp()           { return topApp; }
     public int getWifiTaps()            { return wifiTaps; }
+    public int getPayTaps()             { return payTaps; }
+    public void setPayTaps(int n)       { this.payTaps = n; }
     public void setWifiTaps(int n)      { this.wifiTaps = n; }
     private int callTaps;      // taps on the call chips
     public int getCallTaps()            { return callTaps; }
