@@ -9,7 +9,7 @@ public final class LandingProfile {
 
     public static final String NAME          = "Amaan Bijwala";
     public static final String FULL_NAME     = "Amaan Ashraf Bijwala";
-    public static final String TITLE         = "Java Developer";
+    public static final String TITLE         = "Software Developer";
     public static final String PHONE_E164    = "919029122928";          // digits only, with country code
     public static final String PHONE_DISPLAY = "+91 90291 22928";
     public static final String EMAIL         = "bijwalasolutions@gmail.com";
@@ -25,9 +25,13 @@ public final class LandingProfile {
     public static final String FACEBOOK         = "https://www.facebook.com/profile.php?id=61595878950093";
     public static final String WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029Vb9LLAgKWEKnaRtY9X3T";
 
-    /** Restaurant slug used for the live demo menu on the landing page. */
-    public static final String DEMO_MENU_SLUG = "al-ayamna";
-    public static final String DEMO_MENU_NAME = "Al Ayamna";
+    /** The Socio Advert demo sticker shown as a live QR on the landing page (#002 Tasty Bites, a dummy shop). */
+    public static final String DEMO_STICKER_CODE = "4FV7AH";
+    public static final String DEMO_STICKER_NAME = "Tasty Bites";
+
+    /** Live Digital Menu example (Cloudflare Pages product, separate from this WAR). */
+    public static final String DIGITAL_MENU_DEMO_URL  = "https://digital-menu-platform.pages.dev/menu?slug=crumbs-and-crisps";
+    public static final String DIGITAL_MENU_DEMO_NAME = "Crumbs & Crisps";
 
     /** app.base.url, e.g. https://dinestack.duckdns.org/menu-scanner */
     public static final String APP_BASE_URL;

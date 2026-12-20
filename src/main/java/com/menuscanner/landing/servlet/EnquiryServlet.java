@@ -19,7 +19,7 @@ import java.util.Set;
 @WebServlet("/enquiry")
 public class EnquiryServlet extends HttpServlet {
 
-    private static final Set<String> INTERESTS = Set.of("MENU_QR", "REVIEW_QR", "CUSTOM", "OTHER");
+    private static final Set<String> INTERESTS = Set.of("REVIEW_QR", "MENU_QR", "GUESTLY", "APP", "CUSTOM", "OTHER");
     private static final int MAX_PER_HOUR = 5;
 
     private final EnquiryDAO enquiryDAO = new EnquiryDAO();

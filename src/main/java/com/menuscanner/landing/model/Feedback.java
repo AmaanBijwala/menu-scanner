@@ -17,9 +17,9 @@ public class Feedback {
     public String getProductLabel() {
         if (product == null) return "";
         return switch (product) {
-            case "MENU_QR"   -> "Digital Menu QR";
-            case "REVIEW_QR" -> "Google Review QR";
-            case "CUSTOM"    -> "Custom Software";
+            case "MENU_QR"   -> "Digital Menu";
+            case "REVIEW_QR" -> "The Socio Advert";
+            case "CUSTOM"    -> "Custom Software / App";
             default          -> product;
         };
     }

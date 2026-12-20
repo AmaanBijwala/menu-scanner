@@ -9,14 +9,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title><c:out value="${name}"/> · <c:out value="${brand}"/> — Digital Menu QR, Google Review QR &amp; Custom Software</title>
-    <meta name="description" content="Java developer in Mumbai. QR digital menus, Google review QR stickers and custom web apps for local businesses. Free demo.">
+    <title><c:out value="${brand}"/> · The Socio Advert, Digital Menu, Guestly &amp; App Development</title>
+    <meta name="description" content="Bijwala Solutions, Mumbai. The Socio Advert review QR with VIP Club, scratch card and stamp card rewards. Digital menus, Guestly guest house app, Android apps and custom software. Free demo.">
 
     <%-- Link previews (WhatsApp, LinkedIn, etc.) --%>
     <meta property="og:type"        content="website">
     <meta property="og:url"         content="<c:out value="${siteUrl}"/>">
-    <meta property="og:title"       content="<c:out value="${name}"/> · Digital tools for local businesses">
-    <meta property="og:description" content="QR digital menu, Google review QR and custom software. Free demo. Call / WhatsApp <c:out value="${phoneDisplay}"/>">
+    <meta property="og:title"       content="<c:out value="${brand}"/> · More reviews, more repeat customers">
+    <meta property="og:description" content="The Socio Advert: Google reviews, VIP Club, scratch &amp; stamp cards. Digital menus, apps and custom software. Free demo. Call / WhatsApp <c:out value="${phoneDisplay}"/>">
     <meta name="theme-color" content="#09090b">
     <meta name="color-scheme" content="dark">
 
@@ -102,7 +102,8 @@
         header.top .btn { padding: 0.6rem 1.05rem; font-size: 0.85rem; }
 
         /* ── Hero ── */
-        .hero { padding: 9rem 0 5rem; }
+        .hero { padding: 4rem 0 5rem; }
+        .about-first { padding-top: 8.5rem; }
         .hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center; }
         .badge { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.4rem 0.9rem 0.4rem 0.45rem; border-radius: 999px;
                  background: rgba(255,255,255,0.05); border: 1px solid var(--line-2); font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; }
@@ -378,6 +379,137 @@
         .dlg-inner form .btn { width: 100%; }
         .char-count { position: absolute; right: 0.8rem; bottom: 0.55rem; font-size: 0.7rem; color: var(--faint); pointer-events: none; }
 
+        /* ── TSA phone screen (hero) ── */
+        .tsa-scr { position: absolute; inset: 0; padding: 3.2rem 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.5rem;
+                   background: linear-gradient(180deg, #fff7ef, #fff); }
+        .tsa-shop { text-align: center; margin-bottom: 0.3rem; }
+        .tsa-shop .lg { width: 46px; height: 46px; margin: 0 auto 0.35rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem;
+                        background: #ffe8d6; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgba(255,107,0,0.25); }
+        .tsa-shop b { display: block; font-family: var(--display); font-size: 0.95rem; }
+        .tsa-shop small { font-size: 0.62rem; color: #8a7a6d; }
+        .tsa-btn { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.7rem; border-radius: 12px; font-size: 0.7rem; font-weight: 700;
+                   background: #fff; border: 1px solid #f1e4d8; box-shadow: 0 2px 8px rgba(120,60,10,0.06); animation: tap 9s infinite; }
+        .tsa-btn i { font-style: normal; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 0.8rem; flex: none; }
+        .tsa-btn .go { margin-left: auto; color: #c2b3a6; }
+        .tsa-btn.g i { background: #e8f0fe; } .tsa-btn.ig i { background: linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf); color: #fff; }
+        .tsa-btn.wa i { background: #dcfce7; }
+        .tsa-btn:nth-of-type(2) { animation-delay: 1.5s; } .tsa-btn:nth-of-type(3) { animation-delay: 3s; }
+        @keyframes tap { 0%, 8%, 100% { transform: none; box-shadow: 0 2px 8px rgba(120,60,10,0.06); }
+                         3% { transform: scale(0.96); box-shadow: 0 0 0 3px rgba(255,107,0,0.35); } }
+        .tsa-vip { border-radius: 14px; padding: 0.65rem; background: linear-gradient(135deg, #ff6b00, #ff3d7f); color: #fff; }
+        .tsa-vip b { font-size: 0.74rem; display: block; margin-bottom: 0.4rem; }
+        .tsa-vip .in { background: rgba(255,255,255,0.92); color: #57534e; border-radius: 8px; padding: 0.3rem 0.5rem; font-size: 0.62rem; margin-bottom: 0.3rem; }
+        .tsa-vip .join { background: #1c1917; color: #fff; text-align: center; border-radius: 8px; padding: 0.35rem; font-size: 0.64rem; font-weight: 800; }
+        .tsa-rw { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+        .tsa-rw div { border-radius: 12px; padding: 0.55rem 0.4rem; text-align: center; font-size: 0.62rem; font-weight: 800; }
+        .tsa-rw .sc { background: repeating-linear-gradient(45deg, #d4d4d8, #d4d4d8 6px, #e4e4e7 6px, #e4e4e7 12px); color: #3f3f46; }
+        .tsa-rw .st { background: #fef3c7; color: #92400e; }
+
+        /* ── TSA spotlight ── */
+        .tsa-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+        .feat { padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem; overflow: hidden; }
+        .feat h3 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+        .feat p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+        .feat .vis { position: relative; height: 220px; border-radius: 1rem; background: rgba(255,255,255,0.03); border: 1px solid var(--line);
+                     display: grid; place-items: center; overflow: hidden; }
+        .feat .kicker { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-2); }
+
+        /* Google review visual */
+        .rv-card { background: #fff; color: #1c1917; border-radius: 14px; padding: 0.9rem 1.1rem; width: 230px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .rv-card .who { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .rv-card .who span { width: 26px; height: 26px; border-radius: 50%; background: #4285f4; color: #fff; display: grid; place-items: center; font-size: 0.7rem; }
+        .rv-stars { display: flex; gap: 3px; font-size: 1.35rem; }
+        .rv-stars span { color: #e5e7eb; transition: color .2s, transform .3s cubic-bezier(.34,1.56,.64,1); }
+        .rv-stars span.on { color: #fbbf24; transform: scale(1.2); }
+        .rv-card .txt { font-size: 0.7rem; color: #57534e; margin-top: 0.35rem; min-height: 2.1em; }
+        .rv-count { position: absolute; top: 12px; right: 12px; font-size: 0.72rem; font-weight: 800; padding: 0.3rem 0.65rem; border-radius: 999px;
+                    background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
+
+        /* VIP form visual */
+        .vip-form { width: 240px; background: #fff; color: #1c1917; border-radius: 14px; padding: 0.85rem; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .vip-form b { font-size: 0.78rem; display: block; margin-bottom: 0.5rem; }
+        .vip-form .row { display: flex; gap: 0.35rem; }
+        .vip-form .f { flex: 1; border: 1px solid #e7e5e4; border-radius: 8px; padding: 0.32rem 0.5rem; font-size: 0.68rem; margin-bottom: 0.35rem; min-height: 1.75rem; color: #44403c; }
+        .vip-form .f::after { content: '|'; color: #ff6b00; animation: blink 1s steps(1) infinite; display: none; }
+        .vip-form .f.typing::after { display: inline; }
+        .vip-form .f small { color: #a8a29e; font-size: 0.58rem; display: block; line-height: 1; }
+        .vip-form .btn-j { background: linear-gradient(90deg,#ff6b00,#ff3d7f); color: #fff; border-radius: 8px; text-align: center; padding: 0.4rem; font-size: 0.7rem; font-weight: 800; }
+        .vip-toast { position: absolute; bottom: 12px; left: 50%; transform: translate(-50%, 140%); transition: transform .5s cubic-bezier(.34,1.56,.64,1);
+                     background: rgba(20,20,24,0.92); border: 1px solid var(--line-2); border-radius: 12px; padding: 0.45rem 0.8rem; font-size: 0.72rem; white-space: nowrap; }
+        .vip-toast.show { transform: translate(-50%, 0); }
+
+        /* Scratch card visual */
+        .scratch { position: relative; width: 240px; height: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+                   touch-action: none; cursor: grab; }
+        .scratch .prize { position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+                          background: radial-gradient(circle at 50% 40%, #fff7d6, #ffd36b); color: #7c2d12; }
+        .scratch .prize b { display: block; font-family: var(--display); font-size: 1.7rem; line-height: 1.1; }
+        .scratch .prize small { font-size: 0.7rem; font-weight: 700; }
+        .scratch canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .scratch-hint { position: absolute; bottom: 10px; font-size: 0.7rem; color: var(--muted); }
+        .scratch-reset { position: absolute; top: 10px; right: 10px; font: inherit; font-size: 0.7rem; padding: 0.25rem 0.6rem; border-radius: 999px;
+                         border: 1px solid var(--line-2); background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer; }
+
+        /* Stamp card visual */
+        .stamp-card { width: 250px; background: #fffbeb; color: #78350f; border-radius: 16px; padding: 0.9rem; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .stamp-card b { display: block; font-size: 0.78rem; margin-bottom: 0.55rem; }
+        .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+        .stamps span { aspect-ratio: 1; border-radius: 50%; border: 2px dashed #fcd34d; display: grid; place-items: center; font-size: 1rem; }
+        .stamps span.on { border: 2px solid #f59e0b; background: #fde68a; animation: stampIn .45s cubic-bezier(.34,1.56,.64,1); }
+        .stamps span.on::after { content: '\2605'; color: #b45309; }
+        .stamps span.gift { border-color: #fb923c; }
+        .stamps span.gift.on { background: linear-gradient(135deg,#ff6b00,#ff3d7f); border-color: transparent; }
+        .stamps span.gift.on::after { content: '\1F381'; color: #fff; }
+        @keyframes stampIn { from { transform: scale(2.2) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+        .stamp-card .msg { font-size: 0.68rem; margin-top: 0.55rem; font-weight: 700; min-height: 1.1em; }
+
+        .pills { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+        .pills li { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+                    background: rgba(255,255,255,0.04); border: 1px solid var(--line); transition: transform .25s, border-color .25s; }
+        .pills li:hover { transform: translateY(-3px); border-color: rgba(255,107,0,0.5); }
+        .tsa-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 2rem; align-items: center; }
+        .tsa-cta small { color: var(--faint); }
+
+        /* ── Live clients gallery ── */
+        .gallery { overflow: hidden; padding: 0.5rem 0;
+                   mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+                   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+        .gallery + .gallery { margin-top: 1.1rem; }
+        .g-track { display: flex; gap: 1.1rem; width: max-content; animation: marquee 60s linear infinite; }
+        .gallery.rev .g-track { animation-direction: reverse; animation-duration: 70s; }
+        .gallery:hover .g-track { animation-play-state: paused; }
+        .shot { position: relative; flex: none; height: 300px; border-radius: 1.1rem; overflow: hidden; border: 1px solid var(--line-2);
+                text-decoration: none; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+        .shot img { height: 100%; width: auto; display: block; transition: transform .6s ease; }
+        .shot:hover { transform: translateY(-6px) rotate(-0.6deg); box-shadow: 0 25px 60px rgba(255,107,0,0.25); }
+        .shot:hover img { transform: scale(1.05); }
+        .shot .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2rem 1rem 0.85rem; font-size: 0.82rem; font-weight: 700;
+                     background: linear-gradient(transparent, rgba(0,0,0,0.85)); display: flex; justify-content: space-between; align-items: end; gap: 0.5rem; }
+        .shot .cap small { font-weight: 600; color: #f9a8d4; display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+        .gallery.photos .shot { height: 220px; }
+        /* Partnership banners already show the name, so their caption appears only on hover */
+        .gallery:not(.photos) .shot .cap { opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s; }
+        .gallery:not(.photos) .shot:hover .cap, .gallery:not(.photos) .shot:focus-visible .cap { opacity: 1; transform: none; }
+
+        /* ── Other products ── */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+        .service .live { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 700; color: var(--green); }
+        .service .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+        .service .soon { font-size: 0.72rem; font-weight: 700; color: var(--brand-2); }
+        .service .btn-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .service .btn-row .btn { flex: 1 1 auto; width: auto; }
+
+        /* Magnetic buttons + sparkles on the TSA heading */
+        .magnet { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+        .spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-2); pointer-events: none;
+                 animation: sparkle 2.8s ease-in-out infinite; box-shadow: 0 0 12px var(--brand); }
+        @keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1); } }
+
+        @media (max-width: 960px) {
+            .tsa-hero, .grid-2 { grid-template-columns: 1fr; }
+            .shot { height: 240px; } .gallery.photos .shot { height: 180px; }
+        }
+
         /* ── Scroll reveal (only when JS is on, so the page never stays hidden) ── */
         .js .reveal { opacity: 0; transform: translateY(36px); filter: blur(6px);
                       transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1), filter .9s ease; }
@@ -395,7 +527,8 @@
             .demo .qr-wrap { justify-self: center; }
             nav.links { display: none; }
             section { padding: 4.5rem 0; }
-            .hero { padding-top: 7rem; }
+            .hero { padding-top: 3rem; }
+            .about-first { padding-top: 6.5rem; }
             .stage { min-height: 520px; }
             .profile { position: static; }
         }
@@ -432,11 +565,12 @@
 
 <header class="top" id="topbar">
     <div class="wrap">
-        <a href="#" class="logo"><span class="logo-mark">BS</span><span><c:out value="${name}"/> · <c:out value="${brand}"/></span></a>
+        <a href="#" class="logo"><span class="logo-mark">BS</span><span><c:out value="${brand}"/></span></a>
         <nav class="links" id="navLinks">
-            <a href="#services">Services</a>
-            <a href="#demo">Live demo</a>
             <a href="#about">About</a>
+            <a href="#tsa">The Socio Advert</a>
+            <a href="#clients">Clients</a>
+            <a href="#products">Products</a>
             <a href="#contact">Contact</a>
         </nav>
         <a class="btn btn-wa" href="${waHello}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a>
@@ -444,23 +578,66 @@
 </header>
 
 <main>
+    <%-- ── About ── --%>
+    <section id="about" class="about-first">
+        <div class="wrap about">
+            <div class="profile glow-card reveal">
+                <div class="avatar-ring"><div class="avatar">AB</div></div>
+                <h3><c:out value="${name}"/></h3>
+                <div class="role"><c:out value="${title}"/> · Founder, <c:out value="${brand}"/></div>
+                <dl class="facts">
+                    <div><dt>Experience</dt><dd>3+ years as a Software Developer</dd></div>
+                    <div><dt>Delivered</dt><dd>8+ live client projects, web and Android</dd></div>
+                    <div><dt>Expertise</dt><dd>Java backend, fintech systems, cloud and mobile apps</dd></div>
+                    <div><dt>Based in</dt><dd><c:out value="${city}"/>, serving clients across India</dd></div>
+                </dl>
+                <div class="socials">
+                    <a class="btn btn-ghost" href="<c:out value="${github}"/>" target="_blank" rel="noopener">GitHub</a>
+                    <a class="btn btn-ghost" href="<c:out value="${linkedin}"/>" target="_blank" rel="noopener">LinkedIn</a>
+                </div>
+            </div>
+
+            <div class="about-text">
+                <div class="reveal"><span class="eyebrow">About me</span></div>
+                <h2 class="reveal">Hi, I'm <span class="grad-text">Amaan</span></h2>
+                <p class="reveal">I'm a <strong>Software Developer with 3+ years of experience</strong> building secure, high-reliability backend systems for <strong>fintech payment platforms</strong>, including invoice discounting and cross-border remittance, where every transaction has to be correct.</p>
+                <p class="reveal">As the founder of <strong>Bijwala Solutions</strong>, I deliver end-to-end digital products for businesses: The Socio Advert, Digital Menu, Guestly and custom Android apps. From architecture and development to deployment and ongoing support, every project is built to scale and to run reliably.</p>
+                <ul class="chips reveal">
+                    <li>Java</li><li>Spring Boot</li><li>REST APIs</li><li>PostgreSQL</li><li>Oracle SQL</li>
+                    <li>Redis</li><li>Kafka</li><li>JSP / Servlets</li><li>Docker</li><li>AWS</li>
+                </ul>
+                <div class="projects">
+                    <a class="project glow-card reveal" href="https://github.com/AmaanBijwala/spring-ai-project" target="_blank" rel="noopener">
+                        <div><b>AI Stock Photo Generator</b><span>Spring Boot + Spring AI with OpenAI image generation</span></div><span class="arrow"><svg width="18" height="18"><use href="#i-arrow"/></svg></span>
+                    </a>
+                    <a class="project glow-card reveal" href="https://github.com/AmaanBijwala/SpringBoot_E-commerce_Proj" target="_blank" rel="noopener">
+                        <div><b>Enterprise eCommerce App</b><span>Spring Boot, React, JWT security, cart, orders and payments</span></div><span class="arrow"><svg width="18" height="18"><use href="#i-arrow"/></svg></span>
+                    </a>
+                    <a class="project glow-card reveal" href="https://github.com/AmaanBijwala/Invoice-Porcessing-System" target="_blank" rel="noopener">
+                        <div><b>Invoice Processing System</b><span>Automated invoice generation and tracking dashboard</span></div><span class="arrow"><svg width="18" height="18"><use href="#i-arrow"/></svg></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <%-- ── Hero ── --%>
     <section class="hero">
         <div class="wrap">
             <div>
                 <div class="badge intro"><span class="dot"></span>Available for new projects · <c:out value="${city}"/></div>
                 <h1 class="intro" style="animation-delay:.08s">
-                    Digital tools that bring <span class="grad-text">more customers</span><br>
-                    to your <span class="rotator" id="rotator">restaurant</span>
+                    More reviews. More <span class="grad-text">repeat customers</span><br>
+                    for your <span class="rotator" id="rotator">restaurant</span>
                 </h1>
-                <p class="sub intro" style="animation-delay:.16s">I'm <strong style="color:var(--ink)"><c:out value="${name}"/></strong>, a <c:out value="${title}"/>. I build and run simple QR products for local businesses, and custom software when you need something of your own.</p>
+                <p class="sub intro" style="animation-delay:.16s"><strong style="color:var(--ink)">The Socio Advert</strong> turns one QR scan into a Google review, a new VIP member and a reason to come back, with scratch cards and stamp cards. We also build digital menus, apps and custom software for local businesses.</p>
                 <div class="ctas intro" style="animation-delay:.24s">
-                    <a class="btn btn-primary" href="${waHello}" target="_blank" rel="noopener"><span class="shine-sweep"></span><svg><use href="#i-wa"/></svg>Book a free demo</a>
-                    <a class="btn btn-ghost" href="#services">Explore services <svg><use href="#i-arrow"/></svg></a>
+                    <a class="btn btn-primary magnet" href="${waHello}" target="_blank" rel="noopener"><span class="shine-sweep"></span><svg><use href="#i-wa"/></svg>Book a free demo</a>
+                    <a class="btn btn-ghost magnet" href="#tsa">See how TSA works <svg><use href="#i-arrow"/></svg></a>
                 </div>
                 <ul class="ticks intro" style="animation-delay:.32s">
-                    <li>Free demo</li>
-                    <li>Works on every phone, no app</li>
+                    <li>8+ businesses live</li>
+                    <li>Works on every phone, no app for customers</li>
                     <li>Local support in Mumbai</li>
                 </ul>
             </div>
@@ -469,26 +646,23 @@
                 <div class="phone" id="phone">
                     <div class="notch"></div>
                     <div class="screen">
-                        <div class="scr-head">
-                            <b>Your Restaurant</b>
-                            <div class="cats"><span>Starters</span><span>Mains</span><span>Biryani</span><span>Drinks</span></div>
-                        </div>
-                        <div class="menu-roll">
-                            <%-- Listed twice so the scroll loops seamlessly --%>
-                            <c:forEach begin="1" end="2">
-                                <div class="dish"><div class="pic" style="background:#fff1e6">&#127831;</div><div><b><i class="veg non"></i>Chicken Tikka</b><small>Smoky, charcoal grilled</small></div><span class="price">&#8377;280</span></div>
-                                <div class="dish"><div class="pic" style="background:#fef3c7">&#129368;</div><div><b><i class="veg"></i>Paneer Tikka</b><small>Bestseller</small></div><span class="price">&#8377;240</span></div>
-                                <div class="dish"><div class="pic" style="background:#ffe4e6">&#127835;</div><div><b><i class="veg non"></i>Mutton Biryani</b><small>Slow-cooked dum</small></div><span class="price">&#8377;360</span></div>
-                                <div class="dish"><div class="pic" style="background:#dcfce7">&#129367;</div><div><b><i class="veg"></i>Garden Salad</b><small>Fresh &amp; light</small></div><span class="price">&#8377;160</span></div>
-                                <div class="dish"><div class="pic" style="background:#e0f2fe">&#129380;</div><div><b><i class="veg"></i>Mango Lassi</b><small>Chilled</small></div><span class="price">&#8377;120</span></div>
-                                <div class="dish"><div class="pic" style="background:#fae8ff">&#127856;</div><div><b><i class="veg"></i>Gulab Jamun</b><small>Served warm</small></div><span class="price">&#8377;90</span></div>
-                            </c:forEach>
+                        <div class="tsa-scr">
+                            <div class="tsa-shop"><div class="lg">&#127856;</div><b>Your Shop</b><small>Thanks for visiting! &#10084;&#65039;</small></div>
+                            <div class="tsa-btn g"><i>&#11088;</i>Rate us on Google<span class="go">&#8250;</span></div>
+                            <div class="tsa-btn ig"><i>&#9673;</i>Follow on Instagram<span class="go">&#8250;</span></div>
+                            <div class="tsa-btn wa"><i>&#128172;</i>Chat on WhatsApp<span class="go">&#8250;</span></div>
+                            <div class="tsa-vip">
+                                <b>&#128081; Join our VIP Club</b>
+                                <div class="in">Name</div><div class="in">Mobile number</div>
+                                <div class="join">JOIN &amp; GET OFFERS</div>
+                            </div>
+                            <div class="tsa-rw"><div class="sc">&#10024; Scratch &amp; win</div><div class="st">&#11088; Collect stamp</div></div>
                         </div>
                     </div>
                 </div>
-                <div class="float-chip chip-1"><div class="ic">&#128241;</div><div><b>Menu scanned</b><small>Table 4 · just now</small></div></div>
-                <div class="float-chip chip-2"><div class="ic">&#11088;</div><div><b class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</b><small>Review page opened</small></div></div>
-                <div class="float-chip chip-3"><div class="ic">&#128202;</div><div><b>Monthly report</b><small>Sent on WhatsApp</small></div></div>
+                <div class="float-chip chip-1"><div class="ic">&#128081;</div><div><b>New VIP joined</b><small>Rahul, 24 · just now</small></div></div>
+                <div class="float-chip chip-2"><div class="ic">&#11088;</div><div><b class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</b><small>New Google review</small></div></div>
+                <div class="float-chip chip-3"><div class="ic">&#127873;</div><div><b>Stamp card complete</b><small>Reward unlocked</small></div></div>
             </div>
         </div>
     </section>
@@ -497,50 +671,211 @@
     <div class="marquee" aria-hidden="true">
         <div class="marquee-track">
             <c:forEach begin="1" end="2">
-                <span>Digital Menu QR</span><span>Google Review QR</span><span>Java</span><span>Spring Boot</span><span>Custom Web Apps</span>
-                <span>PostgreSQL</span><span>Redis</span><span>Admin Dashboards</span><span>REST APIs</span><span>AWS</span>
+                <span>Grace Excellence Centre</span><span>Ribat Inn Dormitory</span><span>Blossie by Missy</span><span>51 Rainbow Ice Cream</span>
+                <span>Fish &amp; Chips by DayCatch</span><span>Feel Laban</span><span>Cakers &amp; Cakers</span><span>Crumbs &amp; Crisps</span>
             </c:forEach>
         </div>
     </div>
 
-    <%-- ── Services ── --%>
-    <section id="services">
+    <%-- ── The Socio Advert (main product) ── --%>
+    <section id="tsa">
         <div class="wrap">
-            <div class="reveal"><span class="eyebrow">Services</span></div>
-            <h2 class="reveal">What I can do for <span class="grad-text">your business</span></h2>
-            <p class="lead reveal">Two ready-made products for local businesses, and custom development for everything else.</p>
+            <div class="reveal"><span class="eyebrow">Our main product</span></div>
+            <h2 class="reveal" style="position:relative">The Socio Advert: <span class="grad-text">one scan, four wins</span>
+                <span class="spark" style="top:-8px;right:12%"></span><span class="spark" style="top:30%;right:4%;animation-delay:-1.2s"></span></h2>
+            <p class="lead reveal">A QR stand or NFC tag on your counter. Customers scan it, leave a Google review, join your VIP Club and play for rewards. You see every scan in your dashboard and app.</p>
 
-            <div class="grid-3">
+            <div class="tsa-hero">
+                <article class="feat glow-card tilt reveal">
+                    <span class="kicker">01 · Google reviews</span>
+                    <div class="vis" id="rvVis">
+                        <span class="rv-count">+1 review</span>
+                        <div class="rv-card">
+                            <div class="who"><span>R</span>Rahul · Local Guide</div>
+                            <div class="rv-stars" id="rvStars"><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span></div>
+                            <div class="txt" id="rvTxt"></div>
+                        </div>
+                    </div>
+                    <h3>Reviews in one tap</h3>
+                    <p>The scan opens your Google "write a review" box directly. Instagram, WhatsApp, Swiggy, Zomato, call buttons and guest WiFi sit on the same page.</p>
+                </article>
+
+                <article class="feat glow-card tilt reveal" style="transition-delay:.1s">
+                    <span class="kicker">02 · VIP Club form</span>
+                    <div class="vis" id="vipVis">
+                        <div class="vip-form">
+                            <b>&#128081; Join our VIP Club</b>
+                            <div class="f" id="vipName"><small>Name</small></div>
+                            <div class="row"><div class="f" id="vipAge"><small>Age</small></div><div class="f" id="vipGender"><small>Gender</small></div></div>
+                            <div class="f" id="vipPhone"><small>Mobile</small></div>
+                            <div class="btn-j">Join now</div>
+                        </div>
+                        <div class="vip-toast" id="vipToast">&#128276; New VIP member: <b>Rahul</b></div>
+                    </div>
+                    <h3>Build your customer list</h3>
+                    <p>Customers join with name, age, gender and mobile. Send them offers on WhatsApp for free, with a photo, straight from your phone.</p>
+                </article>
+
+                <article class="feat glow-card reveal" style="transition-delay:.15s">
+                    <span class="kicker">03 · Scratch card</span>
+                    <div class="vis">
+                        <div class="scratch" id="scratch">
+                            <div class="prize"><div><b>&#8377;50 OFF</b><small>on your next bill &#127881;</small></div></div>
+                            <canvas id="scratchCanvas" width="480" height="280" aria-label="Scratch card, drag to scratch"></canvas>
+                        </div>
+                        <button type="button" class="scratch-reset" id="scratchReset">&#8635; Again</button>
+                        <span class="scratch-hint">&#128070; Try it: scratch with your finger or mouse</span>
+                    </div>
+                    <h3>Scratch &amp; win</h3>
+                    <p>Set prizes by bill amount and a total budget, so you never give away more than you planned. Or show a random offer to everyone.</p>
+                </article>
+
+                <article class="feat glow-card tilt reveal" style="transition-delay:.2s">
+                    <span class="kicker">04 · Stamp card</span>
+                    <div class="vis" id="stampVis">
+                        <div class="stamp-card">
+                            <b>&#11088; Visit 5 times, get a free dessert</b>
+                            <div class="stamps" id="stamps"><span></span><span></span><span></span><span></span><span class="gift"></span></div>
+                            <div class="msg" id="stampMsg"></div>
+                        </div>
+                    </div>
+                    <h3>Bring them back</h3>
+                    <p>One stamp per visit per day. A full card shows a reward code that you claim in your dashboard. An optional near-the-shop check stops misuse.</p>
+                </article>
+            </div>
+
+            <ul class="pills reveal">
+                <li>&#128172; Free WhatsApp offers to VIPs</li>
+                <li>&#128241; Owner app with live notifications</li>
+                <li>&#128202; Scan &amp; click analytics</li>
+                <li>&#127970; Many branches, one login</li>
+                <li>&#128222; Call buttons &amp; guest WiFi</li>
+                <li>&#128278; QR stand or NFC tap tag</li>
+                <li>&#9889; TSA Lite: one-time payment plan</li>
+            </ul>
+            <div class="tsa-cta reveal">
+                <a class="btn btn-primary magnet" href="https://wa.me/${phoneE164}?text=Hi%20Amaan%2C%20I%27m%20interested%20in%20The%20Socio%20Advert." target="_blank" rel="noopener"><span class="shine-sweep"></span><svg><use href="#i-wa"/></svg>Get TSA for my shop</a>
+                <a class="btn btn-ghost magnet" href="#demo">Scan the live demo <svg><use href="#i-arrow"/></svg></a>
+            </div>
+        </div>
+    </section>
+
+    <%-- ── Live demo (TSA sticker) ── --%>
+    <section id="demo">
+        <div class="wrap">
+            <div class="demo glow-card reveal">
+                <div>
+                    <span class="eyebrow">Live demo</span>
+                    <h2>Scan it and see <span class="grad-text">what customers see</span></h2>
+                    <p>This is the live page of our demo shop <strong style="color:#fff"><c:out value="${demoMenuName}"/></strong>. Scan the QR with your phone camera, or open it here.</p>
+                    <a class="btn btn-primary magnet" href="<c:out value="${demoMenuUrl}"/>" target="_blank" rel="noopener"><span class="shine-sweep"></span>Open the demo page <svg><use href="#i-arrow"/></svg></a>
+                </div>
+                <div class="qr-wrap">
+                    <div class="qr-box">
+                        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+                        <img src="${demoQrDataUri}" alt="QR code for the demo shop page" width="200" height="200">
+                        <span class="scan"></span>
+                        <small>Scan with your camera</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%-- ── Live clients (partnership posts from Instagram) ── --%>
+    <section id="clients">
+        <div class="wrap">
+            <div class="reveal"><span class="eyebrow">Live clients</span></div>
+            <h2 class="reveal">Businesses that <span class="grad-text">trust us</span></h2>
+            <p class="lead reveal">Every partnership is announced on our Instagram. Tap a card to see the post.</p>
+        </div>
+        <c:set var="ig" value="https://www.instagram.com/bijwalasolutions/p/"/>
+        <c:set var="pic" value="${ctx}/public/landing/clients/"/>
+        <div class="gallery reveal">
+            <div class="g-track">
+                <c:forEach begin="1" end="2" varStatus="loop">
+                    <a class="shot" href="${ig}DfehBKuJd3w/" target="_blank" rel="noopener" ${loop.index == 2 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}grace.jpg" alt="Grace Excellence Centre partnership" loading="lazy"><span class="cap">Grace Excellence Centre<small>&#9673; Instagram</small></span></a>
+                    <a class="shot" href="${ig}DfejEsBhoro/" target="_blank" rel="noopener" ${loop.index == 2 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}ribat.jpg" alt="Ribat Inn Dormitory partnership" loading="lazy"><span class="cap">Ribat Inn Dormitory<small>&#9673; Instagram</small></span></a>
+                    <a class="shot" href="${ig}DfkeADqJcdc/" target="_blank" rel="noopener" ${loop.index == 2 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}fish-chips.jpg" alt="Fish and Chips by DayCatch partnership" loading="lazy"><span class="cap">Fish &amp; Chips by DayCatch<small>&#9673; Instagram</small></span></a>
+                    <a class="shot" href="${ig}DgnJqkLOwBL/" target="_blank" rel="noopener" ${loop.index == 2 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}feel-laban.jpg" alt="Feel Laban Mahim partnership" loading="lazy"><span class="cap">Feel Laban, Mahim<small>&#9673; Instagram</small></span></a>
+                    <a class="shot" href="${ig}Dg1yr5_gLbO/" target="_blank" rel="noopener" ${loop.index == 2 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}cakers.jpg" alt="Cakers and Cakers partnership" loading="lazy"><span class="cap">Cakers &amp; Cakers<small>&#9673; Instagram</small></span></a>
+                    <a class="shot" href="${ig}Dg1yr5_gLbO/" target="_blank" rel="noopener" ${loop.index == 2 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}cakers-2.jpg" alt="Cakers and Cakers stand at two branches" loading="lazy"><span class="cap">2 branches live<small>&#9673; Instagram</small></span></a>
+                    <a class="shot" href="${instagram}" target="_blank" rel="noopener" ${loop.index == 2 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}rainbow.jpg" alt="51 Rainbow Ice Cream partnership certificate" loading="lazy"><span class="cap">51 Rainbow Ice Cream<small>&#9673; Instagram</small></span></a>
+                </c:forEach>
+            </div>
+        </div>
+        <div class="gallery rev photos reveal">
+            <div class="g-track">
+                <c:forEach begin="1" end="3" varStatus="loop">
+                    <a class="shot" href="${ig}DfehBKuJd3w/" target="_blank" rel="noopener" ${loop.index > 1 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}grace-photo.jpg" alt="Handover at Grace Excellence Centre" loading="lazy"><span class="cap">Handover · Grace</span></a>
+                    <a class="shot" href="${ig}DfejEsBhoro/" target="_blank" rel="noopener" ${loop.index > 1 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}ribat-photo.jpg" alt="Handover at Ribat Inn Dormitory" loading="lazy"><span class="cap">Handover · Ribat Inn</span></a>
+                    <a class="shot" href="${ig}DfkeADqJcdc/" target="_blank" rel="noopener" ${loop.index > 1 ? 'aria-hidden="true" tabindex="-1"' : ''}><img src="${pic}fish-chips-photo.jpg" alt="Handover at Fish and Chips" loading="lazy"><span class="cap">Handover · Fish &amp; Chips</span></a>
+                </c:forEach>
+            </div>
+        </div>
+        <div class="wrap">
+            <div class="stats">
+                <div class="stat glow-card reveal"><div class="num grad-text"><span data-count="8">8</span>+</div><div class="lbl">Businesses live</div></div>
+                <div class="stat glow-card reveal" style="transition-delay:.08s"><div class="num grad-text"><span data-count="5">5</span></div><div class="lbl">Products we run</div></div>
+                <div class="stat glow-card reveal" style="transition-delay:.16s"><div class="num grad-text"><span data-count="4">4</span></div><div class="lbl">Android apps built</div></div>
+                <div class="stat glow-card reveal" style="transition-delay:.24s"><div class="num grad-text">24/7</div><div class="lbl">Online, on every phone</div></div>
+            </div>
+        </div>
+    </section>
+
+    <%-- ── Other products and services ── --%>
+    <section id="products">
+        <div class="wrap">
+            <div class="reveal"><span class="eyebrow">More from us</span></div>
+            <h2 class="reveal">Products &amp; <span class="grad-text">services</span></h2>
+            <p class="lead reveal">Ready-made products for restaurants and guest houses, and custom apps and software for everything else.</p>
+
+            <div class="grid-2">
                 <article class="service glow-card tilt reveal">
-                    <div class="top-row"><div class="icon">&#127869;</div><span class="tag">Product 1</span></div>
-                    <h3>Digital Menu QR</h3>
-                    <p>Customers scan a QR on the table and your full menu opens on their phone, with photos.</p>
+                    <div class="top-row"><div class="icon">&#127869;</div><span class="live">Live</span></div>
+                    <h3>Digital Menu</h3>
+                    <p>A QR menu with photos. Customers scan it at the table and the full menu opens on their phone.</p>
                     <ul>
-                        <li>Change prices and dishes anytime, no reprinting</li>
+                        <li>Change items and prices from your phone, no reprinting</li>
                         <li>Photos, categories and veg / non-veg tags</li>
-                        <li>Collect customer names and numbers</li>
-                        <li>See your most-viewed dishes and daily scans</li>
+                        <li>Fast on every phone, nothing to install</li>
                     </ul>
-                    <a class="btn btn-ghost" href="#demo">Try the live demo <svg><use href="#i-arrow"/></svg></a>
+                    <div class="btn-row">
+                        <a class="btn btn-ghost" href="<c:out value="${dmDemoUrl}"/>" target="_blank" rel="noopener">See <c:out value="${dmDemoName}"/> <svg><use href="#i-arrow"/></svg></a>
+                        <a class="btn btn-ghost" href="https://wa.me/${phoneE164}?text=Hi%20Amaan%2C%20I%27m%20interested%20in%20the%20Digital%20Menu." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Ask</a>
+                    </div>
                 </article>
 
-                <article class="service glow-card tilt featured reveal" style="transition-delay:.12s">
-                    <div class="top-row"><div class="icon">&#11088;</div><span class="tag">Product 2</span></div>
-                    <h3>Google Review QR</h3>
-                    <p>A QR sticker on your counter or reception. Customers scan it and land straight on your Google "write a review" box. For restaurants, salons, hotels &amp; more.</p>
+                <article class="service glow-card tilt featured reveal" style="transition-delay:.1s">
+                    <div class="top-row"><div class="icon">&#127976;</div><span class="soon">New · Android</span></div>
+                    <h3>Guestly</h3>
+                    <p>Guest house and dormitory management: a guest app and an owner app that work together.</p>
                     <ul>
-                        <li>One scan opens the review box directly</li>
-                        <li>Monthly report: how many customers scanned</li>
-                        <li>Your busiest days and times</li>
-                        <li>Link can be changed anytime without a new sticker</li>
+                        <li>Room QR check-in and guest ID upload</li>
+                        <li>Guest register report and booking calendar</li>
+                        <li>Cleaning status for every room</li>
+                        <li>Bills with UPI, WhatsApp and PDF</li>
                     </ul>
-                    <a class="btn btn-primary" href="https://wa.me/${phoneE164}?text=Hi%20Amaan%2C%20I%27m%20interested%20in%20the%20Google%20Review%20QR." target="_blank" rel="noopener"><span class="shine-sweep"></span>Ask about Review QR</a>
+                    <a class="btn btn-primary" href="https://wa.me/${phoneE164}?text=Hi%20Amaan%2C%20I%27m%20interested%20in%20Guestly%20for%20my%20guest%20house." target="_blank" rel="noopener"><span class="shine-sweep"></span>Ask about Guestly</a>
                 </article>
 
-                <article class="service glow-card tilt reveal" style="transition-delay:.24s">
+                <article class="service glow-card tilt reveal" style="transition-delay:.15s">
+                    <div class="top-row"><div class="icon">&#128241;</div><span class="tag">App development</span></div>
+                    <h3>Your own Android app</h3>
+                    <p>Your brand on the Play Store. For example, we built 51 Rainbow Ice Cream's ordering app with a rider panel.</p>
+                    <ul>
+                        <li>Menu, cart and WhatsApp or in-app ordering</li>
+                        <li>Push notifications for offers and orders</li>
+                        <li>Live delivery tracking and admin panel</li>
+                        <li>Play Store setup and publishing</li>
+                    </ul>
+                    <a class="btn btn-ghost" href="https://wa.me/${phoneE164}?text=Hi%20Amaan%2C%20I%20want%20an%20app%20for%20my%20business." target="_blank" rel="noopener">Plan my app <svg><use href="#i-arrow"/></svg></a>
+                </article>
+
+                <article class="service glow-card tilt reveal" style="transition-delay:.2s">
                     <div class="top-row"><div class="icon">&#128187;</div><span class="tag">Custom</span></div>
-                    <h3>Custom Software</h3>
-                    <p>Need something specific to your business? I design, build and host it.</p>
+                    <h3>Custom Software Development</h3>
+                    <p>Need something specific to your business? We design, build and host it.</p>
                     <ul>
                         <li>Business websites and admin dashboards</li>
                         <li>Billing, booking and inventory tools</li>
@@ -550,35 +885,6 @@
                     <a class="btn btn-ghost" href="#contact">Discuss your idea <svg><use href="#i-arrow"/></svg></a>
                 </article>
             </div>
-
-            <div class="stats">
-                <div class="stat glow-card reveal"><div class="num grad-text" data-count="2022">2022</div><div class="lbl">Writing Java since</div></div>
-                <div class="stat glow-card reveal" style="transition-delay:.08s"><div class="num grad-text"><span data-count="2">2</span></div><div class="lbl">Live products</div></div>
-                <div class="stat glow-card reveal" style="transition-delay:.16s"><div class="num grad-text">&#8377;<span data-count="0">0</span></div><div class="lbl">Reprinting cost for menu changes</div></div>
-                <div class="stat glow-card reveal" style="transition-delay:.24s"><div class="num grad-text">24/7</div><div class="lbl">Menu online, on every phone</div></div>
-            </div>
-        </div>
-    </section>
-
-    <%-- ── Live demo ── --%>
-    <section id="demo">
-        <div class="wrap">
-            <div class="demo glow-card reveal">
-                <div>
-                    <span class="eyebrow">Live demo</span>
-                    <h2>See a real menu <span class="grad-text">running right now</span></h2>
-                    <p>This is <strong style="color:#fff"><c:out value="${demoMenuName}"/></strong>'s live digital menu on my platform. Scan the QR with your phone camera, or open it here.</p>
-                    <a class="btn btn-primary" href="<c:out value="${demoMenuUrl}"/>" target="_blank" rel="noopener"><span class="shine-sweep"></span>Open the demo menu <svg><use href="#i-arrow"/></svg></a>
-                </div>
-                <div class="qr-wrap">
-                    <div class="qr-box">
-                        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
-                        <img src="${demoQrDataUri}" alt="QR code for the demo menu" width="200" height="200">
-                        <span class="scan"></span>
-                        <small>Scan with your camera</small>
-                    </div>
-                </div>
-            </div>
         </div>
     </section>
 
@@ -587,12 +893,12 @@
         <div class="wrap">
             <div class="reveal"><span class="eyebrow">How it works</span></div>
             <h2 class="reveal">Live in <span class="grad-text">three simple steps</span></h2>
-            <p class="lead reveal">You run your business. I take care of the tech.</p>
+            <p class="lead reveal">You run your business. We take care of the tech.</p>
             <div class="steps reveal" id="steps">
                 <div class="rail"></div>
-                <div class="step glow-card"><div class="n">01</div><h3>Free demo</h3><p>I show you how it works on your own phone, at your shop or on a call.</p></div>
-                <div class="step glow-card"><div class="n">02</div><h3>I set it up</h3><p>I upload your menu and photos or link your Google page, and give you the QR codes.</p></div>
-                <div class="step glow-card"><div class="n">03</div><h3>Go live</h3><p>Place the QR on tables or the counter. I send you a report every month.</p></div>
+                <div class="step glow-card"><div class="n">01</div><h3>Free demo</h3><p>We show you how it works on your own phone, at your shop or on a call.</p></div>
+                <div class="step glow-card"><div class="n">02</div><h3>We set it up</h3><p>We link your Google page, Instagram and offers, set up your rewards and print your QR stand.</p></div>
+                <div class="step glow-card"><div class="n">03</div><h3>Go live</h3><p>Place the stand on your counter. Watch reviews, VIPs and rewards grow in your app.</p></div>
             </div>
         </div>
     </section>
@@ -604,7 +910,7 @@
                 <div>
                     <div class="reveal"><span class="eyebrow">Client feedback</span></div>
                     <h2 class="reveal">What clients <span class="grad-text">say</span></h2>
-                    <p class="lead reveal">Real feedback from businesses using my products, published exactly as they wrote it.</p>
+                    <p class="lead reveal">Real feedback from businesses using our products, published exactly as they wrote it.</p>
                 </div>
                 <button type="button" class="btn btn-ghost reveal" data-open-feedback>&#9733; Share your feedback</button>
             </div>
@@ -625,48 +931,6 @@
                         </figcaption>
                     </figure>
                 </c:forEach>
-            </div>
-        </div>
-    </section>
-
-    <%-- ── About ── --%>
-    <section id="about">
-        <div class="wrap about">
-            <div class="profile glow-card reveal">
-                <div class="avatar-ring"><div class="avatar">AB</div></div>
-                <h3><c:out value="${name}"/></h3>
-                <div class="role"><c:out value="${title}"/> · <c:out value="${city}"/></div>
-                <dl class="facts">
-                    <div><dt>Experience</dt><dd>Java developer since 2022</dd></div>
-                    <div><dt>Education</dt><dd>B.E., M.H. Saboo Siddik College of Engineering (CGPA 8.83)</dd></div>
-                    <div><dt>Languages</dt><dd>English, Hindi, Marathi, Gujarati</dd></div>
-                </dl>
-                <div class="socials">
-                    <a class="btn btn-ghost" href="<c:out value="${github}"/>" target="_blank" rel="noopener">GitHub</a>
-                    <a class="btn btn-ghost" href="<c:out value="${linkedin}"/>" target="_blank" rel="noopener">LinkedIn</a>
-                </div>
-            </div>
-
-            <div class="about-text">
-                <div class="reveal"><span class="eyebrow">About me</span></div>
-                <h2 class="reveal">Hi, I'm <span class="grad-text">Amaan</span></h2>
-                <p class="reveal">I'm a <strong>Java developer</strong> who has been building backend systems since 2022, mostly for <strong>fintech payment platforms</strong>: invoice discounting and cross-border remittance, where every transaction has to be correct.</p>
-                <p class="reveal">I bring the same reliability to the products I build for local businesses. I built Menu Scanner and the Review QR end to end, from the database to the QR on your counter, and I run and support them myself.</p>
-                <ul class="chips reveal">
-                    <li>Java</li><li>Spring Boot</li><li>REST APIs</li><li>PostgreSQL</li><li>Oracle SQL</li>
-                    <li>Redis</li><li>Kafka</li><li>JSP / Servlets</li><li>Docker</li><li>AWS</li>
-                </ul>
-                <div class="projects">
-                    <a class="project glow-card reveal" href="https://github.com/AmaanBijwala/spring-ai-project" target="_blank" rel="noopener">
-                        <div><b>AI Stock Photo Generator</b><span>Spring Boot + Spring AI with OpenAI image generation</span></div><span class="arrow"><svg width="18" height="18"><use href="#i-arrow"/></svg></span>
-                    </a>
-                    <a class="project glow-card reveal" href="https://github.com/AmaanBijwala/SpringBoot_E-commerce_Proj" target="_blank" rel="noopener">
-                        <div><b>Enterprise eCommerce App</b><span>Spring Boot, React, JWT security, cart, orders and payments</span></div><span class="arrow"><svg width="18" height="18"><use href="#i-arrow"/></svg></span>
-                    </a>
-                    <a class="project glow-card reveal" href="https://github.com/AmaanBijwala/Invoice-Porcessing-System" target="_blank" rel="noopener">
-                        <div><b>Invoice Processing System</b><span>Automated invoice generation and tracking dashboard</span></div><span class="arrow"><svg width="18" height="18"><use href="#i-arrow"/></svg></span>
-                    </a>
-                </div>
             </div>
         </div>
     </section>
@@ -697,8 +961,10 @@
                         </div>
                         <div class="field">
                             <select id="f-interest" name="interest">
-                                <option value="MENU_QR">Digital Menu QR</option>
-                                <option value="REVIEW_QR">Google Review QR</option>
+                                <option value="REVIEW_QR">The Socio Advert (TSA)</option>
+                                <option value="MENU_QR">Digital Menu</option>
+                                <option value="GUESTLY">Guestly (guest house app)</option>
+                                <option value="APP">App development</option>
                                 <option value="CUSTOM">Custom software</option>
                                 <option value="OTHER">Something else</option>
                             </select>
@@ -764,7 +1030,7 @@
             <a href="<c:out value="${facebook}"/>" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg><use href="#i-fb"/></svg></a>
             <a href="<c:out value="${waChannel}"/>" target="_blank" rel="noopener" aria-label="WhatsApp Channel" title="WhatsApp Channel"><svg><use href="#i-channel"/></svg></a>
         </nav>
-        <span><button type="button" class="link-btn" data-open-feedback>Share feedback</button> · <a href="${ctx}/login">Restaurant login</a></span>
+        <span><button type="button" class="link-btn" data-open-feedback>Share feedback</button> · <a href="${ctx}/review/login">Owner login</a></span>
     </div>
 </footer>
 
@@ -793,9 +1059,9 @@
                 <div class="field">
                     <select id="fb-product" name="product" required>
                         <option value="" disabled selected>Select a product</option>
-                        <option value="MENU_QR">Digital Menu QR</option>
-                        <option value="REVIEW_QR">Google Review QR</option>
-                        <option value="CUSTOM">Custom Software</option>
+                        <option value="REVIEW_QR">The Socio Advert</option>
+                        <option value="MENU_QR">Digital Menu</option>
+                        <option value="CUSTOM">Custom Software / App</option>
                     </select>
                     <label for="fb-product">Product you bought *</label>
                 </div>
@@ -850,12 +1116,12 @@
                 navLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); });
             });
         }, { rootMargin: '-45% 0px -50% 0px' });
-        ['services', 'demo', 'about', 'contact'].forEach(function (id) { var s = document.getElementById(id); if (s) navIo.observe(s); });
+        ['about', 'tsa', 'clients', 'products', 'contact'].forEach(function (id) { var s = document.getElementById(id); if (s) navIo.observe(s); });
     }
 
     /* Typing rotator in the hero */
     // Keep words no longer than 'restaurant' so the heading never re-wraps and shifts the page
-    var words = ['restaurant', 'café', 'salon', 'bakery', 'hotel'];
+    var words = ['restaurant', 'café', 'salon', 'bakery', 'dormitory', 'shop'];
     var rot = document.getElementById('rotator');
     if (rot && !reduceMotion) {
         var wi = 0, ci = words[0].length, deleting = true;
@@ -927,6 +1193,120 @@
             phone.style.transform = 'rotateY(' + (-14 + x * 16) + 'deg) rotateX(' + (6 - y * 10) + 'deg)';
         });
         hero.addEventListener('pointerleave', function () { phone.style.transform = ''; });
+    }
+
+    /* ── TSA feature demos: each loop runs only while its card is on screen ── */
+    function whenVisible(el, start, stop) {
+        if (!el) return;
+        if (!('IntersectionObserver' in window) || reduceMotion) { start(); return; }
+        new IntersectionObserver(function (entries) {
+            entries[0].isIntersecting ? start() : (stop && stop());
+        }, { threshold: 0.35 }).observe(el);
+    }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    // 01 · stars fill one by one, then a short review types in
+    (function () {
+        var stars = document.querySelectorAll('#rvStars span'), txt = document.getElementById('rvTxt');
+        var line = 'Loved it! Quick service and great taste.', running = false, busy = false;
+        async function loop() {
+            if (busy) return; busy = true;
+            while (running) {
+                stars.forEach(function (s) { s.classList.remove('on'); }); txt.textContent = '';
+                await wait(500);
+                for (var i = 0; i < stars.length && running; i++) { stars[i].classList.add('on'); await wait(220); }
+                for (var c = 1; c <= line.length && running; c++) { txt.textContent = line.slice(0, c); await wait(35); }
+                await wait(2600);
+            }
+            busy = false;
+        }
+        whenVisible(document.getElementById('rvVis'), function () { running = true; loop(); }, function () { running = false; });
+    })();
+
+    // 02 · the VIP form fills itself in, then a "New VIP member" notification pops up
+    (function () {
+        var fields = [['vipName', 'Rahul Sharma'], ['vipAge', '24'], ['vipGender', 'Male'], ['vipPhone', '98XXX XXX21']];
+        var toast = document.getElementById('vipToast'), running = false, busy = false;
+        function setVal(id, v) {
+            var el = document.getElementById(id), lbl = el.querySelector('small');
+            el.textContent = ''; el.appendChild(lbl); el.appendChild(document.createTextNode(v));
+            return el;
+        }
+        async function loop() {
+            if (busy) return; busy = true;
+            while (running) {
+                fields.forEach(function (f) { setVal(f[0], ''); }); toast.classList.remove('show');
+                await wait(600);
+                for (var i = 0; i < fields.length && running; i++) {
+                    var el = document.getElementById(fields[i][0]); el.classList.add('typing');
+                    for (var c = 1; c <= fields[i][1].length && running; c++) { setVal(fields[i][0], fields[i][1].slice(0, c)); await wait(70); }
+                    el.classList.remove('typing'); await wait(200);
+                }
+                toast.classList.add('show');
+                await wait(3000);
+            }
+            busy = false;
+        }
+        whenVisible(document.getElementById('vipVis'), function () { running = true; loop(); }, function () { running = false; });
+    })();
+
+    // 03 · a real scratch card: drag to scratch the silver layer off
+    (function () {
+        var cv = document.getElementById('scratchCanvas'); if (!cv || !cv.getContext) return;
+        var ctx = cv.getContext('2d'), down = false;
+        function paint() {
+            ctx.globalCompositeOperation = 'source-over';
+            var g = ctx.createLinearGradient(0, 0, cv.width, cv.height);
+            g.addColorStop(0, '#a1a1aa'); g.addColorStop(0.5, '#e4e4e7'); g.addColorStop(1, '#a1a1aa');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.fillStyle = 'rgba(255,255,255,0.35)';
+            for (var i = 0; i < 160; i++) ctx.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2);
+            ctx.fillStyle = '#3f3f46'; ctx.font = 'bold 34px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('SCRATCH HERE', cv.width / 2, cv.height / 2 + 6);
+            ctx.font = '600 20px Inter, sans-serif'; ctx.fillText('✨ you might win ✨', cv.width / 2, cv.height / 2 + 42);
+        }
+        function scratchAt(e) {
+            var r = cv.getBoundingClientRect();
+            var x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.fill();
+        }
+        cv.addEventListener('pointerdown', function (e) { down = true; cv.setPointerCapture(e.pointerId); scratchAt(e); });
+        cv.addEventListener('pointermove', function (e) { if (down) scratchAt(e); });
+        cv.addEventListener('pointerup', function () { down = false; });
+        cv.addEventListener('pointercancel', function () { down = false; });
+        document.getElementById('scratchReset').addEventListener('click', paint);
+        paint();
+    })();
+
+    // 04 · stamps land one per "visit"; the last one unlocks the reward
+    (function () {
+        var slots = document.querySelectorAll('#stamps span'), msg = document.getElementById('stampMsg'), running = false, busy = false;
+        async function loop() {
+            if (busy) return; busy = true;
+            while (running) {
+                slots.forEach(function (s) { s.classList.remove('on'); }); msg.textContent = '';
+                await wait(700);
+                for (var i = 0; i < slots.length && running; i++) {
+                    slots[i].classList.add('on');
+                    msg.textContent = i < slots.length - 1 ? 'Visit ' + (i + 1) + ' of ' + slots.length : '🎉 Reward unlocked! Code: K7P2QX';
+                    await wait(i < slots.length - 1 ? 750 : 2800);
+                }
+            }
+            busy = false;
+        }
+        whenVisible(document.getElementById('stampVis'), function () { running = true; loop(); }, function () { running = false; });
+    })();
+
+    /* Magnetic buttons (desktop only) */
+    if (finePointer && !reduceMotion) {
+        document.querySelectorAll('.magnet').forEach(function (b) {
+            b.addEventListener('pointermove', function (e) {
+                var r = b.getBoundingClientRect();
+                b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.18) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.3) + 'px)';
+            });
+            b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+        });
     }
 
     /* ── Client feedback: rotating strip ── */

@@ -25,7 +25,7 @@ public class VCardServlet extends HttpServlet {
                 "N:" + last + ";" + first + ";;;",
                 "FN:" + LandingProfile.FULL_NAME,
                 "ORG:" + LandingProfile.BRAND,
-                "TITLE:" + LandingProfile.TITLE + " – Digital Menu & Review QR",
+                "TITLE:" + LandingProfile.TITLE + " – Founder, Bijwala Solutions",
                 "TEL;TYPE=CELL:+" + LandingProfile.PHONE_E164,
                 "EMAIL;TYPE=INTERNET:" + LandingProfile.EMAIL,
                 "URL:" + LandingProfile.SITE_URL,

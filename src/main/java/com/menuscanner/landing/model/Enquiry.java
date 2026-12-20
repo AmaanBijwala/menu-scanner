@@ -32,8 +32,10 @@ public class Enquiry {
     public String getInterestLabel() {
         if (interest == null) return "—";
         return switch (interest) {
-            case "MENU_QR"   -> "Digital Menu QR";
-            case "REVIEW_QR" -> "Google Review QR";
+            case "REVIEW_QR" -> "The Socio Advert";
+            case "MENU_QR"   -> "Digital Menu";
+            case "GUESTLY"   -> "Guestly";
+            case "APP"       -> "App development";
             case "CUSTOM"    -> "Custom software";
             default          -> "Other";
         };

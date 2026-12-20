@@ -29,9 +29,10 @@ public class LandingServlet extends HttpServlet {
 
     @Override
     public void init() throws ServletException {
-        demoMenuUrl = LandingProfile.APP_BASE_URL + "/menu?slug=" + LandingProfile.DEMO_MENU_SLUG;
+        demoMenuUrl = LandingProfile.APP_BASE_URL + "/s/" + LandingProfile.DEMO_STICKER_CODE + "?preview=1";
         try {
-            byte[] png = QRGenerator.generatePng(demoMenuUrl, 360);
+            // The QR has no ?preview=1, so a real phone scan behaves like a customer scan
+            byte[] png = QRGenerator.generatePng(LandingProfile.APP_BASE_URL + "/s/" + LandingProfile.DEMO_STICKER_CODE, 360);
             demoQrDataUri = "data:image/png;base64," + Base64.getEncoder().encodeToString(png);
         } catch (WriterException | IOException e) {
             throw new ServletException("Cannot build demo QR", e);
@@ -43,7 +44,9 @@ public class LandingServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setAttribute("demoMenuUrl",   demoMenuUrl);
         req.setAttribute("demoQrDataUri", demoQrDataUri);
-        req.setAttribute("demoMenuName",  LandingProfile.DEMO_MENU_NAME);
+        req.setAttribute("demoMenuName",  LandingProfile.DEMO_STICKER_NAME);
+        req.setAttribute("dmDemoUrl",     LandingProfile.DIGITAL_MENU_DEMO_URL);
+        req.setAttribute("dmDemoName",    LandingProfile.DIGITAL_MENU_DEMO_NAME);
         req.setAttribute("siteUrl",       LandingProfile.SITE_URL);
         req.setAttribute("name",          LandingProfile.NAME);
         req.setAttribute("title",         LandingProfile.TITLE);
