@@ -31,6 +31,7 @@ public final class RewardsState {
         ReviewStampProgram p = s.isStampAllowed() ? dao.findProgram(s.getId()) : null;
         ReviewScratchCampaign c = s.isScratchAllowed() ? dao.activeCampaign(s.getId()) : null;
         if (c != null && !c.isAmountMode() && c.getOffers().isEmpty()) c = null;
+        if (c != null && c.isEnded()) c = null;      // its end time has passed
         return new RewardsState(p != null && p.isActive() ? p : null, c);
     }
 

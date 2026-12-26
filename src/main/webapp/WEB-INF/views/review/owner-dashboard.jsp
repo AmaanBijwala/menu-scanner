@@ -165,7 +165,12 @@
         .rw-modes input { position: absolute; opacity: 0; }
         .rw-modes span { display: block; text-align: center; padding: .65rem; border-radius: .7rem; border: 1px solid var(--line); cursor: pointer; font-weight: 600; font-size: .88rem; }
         .rw-modes input:checked + span { border-color: #7b4bff; background: rgba(123,75,255,.1); color: #7b4bff; }
-        .rw-slab { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: .5rem; }
+        .rw-slab { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: .5rem; margin-bottom: .5rem; }
+        @media (max-width: 520px) { .rw-slab { grid-template-columns: 1fr 1fr; } }
+        .rw-ends { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .rw-ends select { width: 100%; padding: .6rem .5rem; border-radius: .55rem; border: 1px solid var(--line); background: var(--surface-container); color: var(--on-surface); font: inherit; font-size: .95rem; }
+        .rw-ends select:disabled { opacity: .5; }
+        .rw-slab select { display: block; width: 100%; margin-top: .2rem; padding: .55rem .4rem; border-radius: .55rem; border: 1px solid var(--line); background: var(--surface-container); color: var(--on-surface); font: inherit; font-size: .95rem; }
         .rw-slab label { font-size: .72rem; font-weight: 600; color: var(--on-surface-muted); }
         .rw-slab input, #offerRows textarea { display: block; width: 100%; margin-top: .2rem; padding: .55rem .65rem; border-radius: .55rem; border: 1px solid var(--line); background: var(--surface-container); color: var(--on-surface); font: inherit; font-size: .95rem; }
         #offerRows textarea { margin: 0 0 .5rem; resize: vertical; }
@@ -766,12 +771,15 @@
             <div class="panel" id="scratchPanel">
                 <div class="row-between" style="margin-bottom:.35rem">
                     <h2>&#127873; Scratch card</h2>
-                    <span class="state ${not empty campaign ? 'live' : 'paused'}">${not empty campaign ? 'LIVE' : 'OFF'}</span>
+                    <span class="state ${not empty campaign and not campaign.ended ? 'live' : 'paused'}">${empty campaign ? 'OFF' : campaign.ended ? 'ENDED' : 'LIVE'}</span>
                 </div>
                 <c:choose>
                     <c:when test="${not empty campaign}">
                         <div class="kpis">
                             <c:choose>
+                                <c:when test="${campaign.amountMode and campaign.hasPercent}">
+                                    <div class="kpi"><div class="lbl">Prizes left</div><div class="num">${campaign.prizesLeft}</div><div class="delta">of ${campaign.prizesTotal}</div></div>
+                                </c:when>
                                 <c:when test="${campaign.amountMode}">
                                     <div class="kpi"><div class="lbl">Budget left</div><div class="num">&#8377;${campaign.budgetLeft}</div><div class="delta">of &#8377;${campaign.budgetTotal}</div></div>
                                 </c:when>
@@ -782,8 +790,11 @@
                             <div class="kpi"><div class="lbl">Scratches today</div><div class="num">${scratchesToday}</div></div>
                             <div class="kpi"><div class="lbl">Wins today</div><div class="num">${winsToday}</div></div>
                         </div>
-                        <c:if test="${campaign.usedUp}">
-                            <div class="alert alert-error">The budget is used up, so every customer now sees &ldquo;Better luck next time&rdquo;. Start a new scratch card below to give more prizes.</div>
+                        <c:if test="${campaign.ended}">
+                            <div class="alert alert-error">This scratch card ended on <fmt:formatDate value="${campaign.endsAt}" pattern="dd MMM, hh:mm a"/>, so customers no longer see it. Winners can still claim their codes below. Start a new scratch card to run it again.</div>
+                        </c:if>
+                        <c:if test="${campaign.usedUp and not campaign.ended}">
+                            <div class="alert alert-error">All prizes are used up, so every customer now sees &ldquo;Better luck next time&rdquo;. Start a new scratch card below to give more prizes.</div>
                         </c:if>
                         <c:choose>
                             <c:when test="${campaign.amountMode}">
@@ -792,16 +803,16 @@
                                         <thead><tr><th>Prize</th><th>Min bill</th><th>Left</th></tr></thead>
                                         <tbody>
                                         <c:forEach var="sl" items="${campaign.slabs}">
-                                            <tr><td><b>&#8377;${sl.amount} off</b></td><td><c:choose><c:when test="${sl.minBill == 0}">Any</c:when><c:otherwise>&#8377;${sl.minBill}</c:otherwise></c:choose></td><td>${sl.remaining} of ${sl.totalCount}</td></tr>
+                                            <tr><td><b><c:out value="${sl.prizeText}"/></b></td><td><c:choose><c:when test="${sl.minBill == 0}">Any</c:when><c:otherwise>&#8377;${sl.minBill}</c:otherwise></c:choose></td><td>${sl.remaining} of ${sl.totalCount}</td></tr>
                                         </c:forEach>
                                         </tbody>
                                     </table>
                                 </div>
-                                <p class="hint">Winning chance: <b style="color:var(--on-surface)">${campaign.winPercent}%</b> per scratch. Started <fmt:formatDate value="${campaign.createdAt}" pattern="dd MMM, hh:mm a"/>.</p>
+                                <p class="hint"><c:choose><c:when test="${not empty campaign.outOf}">Prizes are spread at random over <b style="color:var(--on-surface)">${campaign.outOf} customers</b><c:if test="${campaign.lowestMinBill > 0}"> with a bill of &#8377;${campaign.lowestMinBill} or more</c:if> (${campaign.eligiblePlayed} have scratched so far).</c:when><c:otherwise>Winning chance: <b style="color:var(--on-surface)">${campaign.winPercent}%</b> per scratch.</c:otherwise></c:choose> Started <fmt:formatDate value="${campaign.createdAt}" pattern="dd MMM, hh:mm a"/>.<c:if test="${not empty campaign.endsAt and not campaign.ended}"> Ends <b style="color:var(--on-surface)"><fmt:formatDate value="${campaign.endsAt}" pattern="dd MMM, hh:mm a"/></b>.</c:if></p>
                             </c:when>
                             <c:otherwise>
                                 <ul class="rw-offers"><c:forEach var="o" items="${campaign.offers}"><li><c:out value="${o}"/></li></c:forEach></ul>
-                                <p class="hint">Every scratch shows one of these. Started <fmt:formatDate value="${campaign.createdAt}" pattern="dd MMM, hh:mm a"/>.</p>
+                                <p class="hint">Every scratch shows one of these. Started <fmt:formatDate value="${campaign.createdAt}" pattern="dd MMM, hh:mm a"/>.<c:if test="${not empty campaign.endsAt and not campaign.ended}"> Ends <b style="color:var(--on-surface)"><fmt:formatDate value="${campaign.endsAt}" pattern="dd MMM, hh:mm a"/></b>.</c:if></p>
                             </c:otherwise>
                         </c:choose>
                         <c:if test="${not adminView}">
@@ -819,7 +830,7 @@
                 </c:choose>
 
                 <c:if test="${not adminView}">
-                    <details class="rw-new" ${empty campaign or campaign.usedUp ? 'open' : ''}>
+                    <details class="rw-new" ${empty campaign or campaign.usedUp or campaign.ended ? 'open' : ''}>
                         <summary>${empty campaign ? 'Start a scratch card' : 'Start a new scratch card (replaces the current one)'}</summary>
                         <form method="post" action="${ctx}/review/dashboard" id="scratchForm">
                             <input type="hidden" name="action" value="rwStartScratch">
@@ -829,18 +840,23 @@
                                 <label><input type="radio" name="mode" value="OFFER" onchange="rwMode()"> <span>&#127991; Offers</span></label>
                             </div>
                             <div id="rwAmount">
-                                <p class="hint">Set your prizes. Customers type their bill amount, and only prizes whose minimum bill they reach can come up.</p>
+                                <p class="hint">Set your prizes: rupees off (e.g. &#8377;50 off) or a percent off the bill (e.g. 10% off). Customers type their bill amount, and only prizes whose minimum bill they reach can come up. When all prizes are won, everyone sees &ldquo;Better luck next time&rdquo;.</p>
                                 <div id="slabRows">
                                     <div class="rw-slab">
-                                        <label>&#8377; off<input type="number" name="slabAmount" min="1" placeholder="10"></label>
+                                        <label>Prize type<select name="slabUnit"><option value="RS">&#8377; off</option><option value="PCT">% off bill</option></select></label>
+                                        <label>Value<input type="number" name="slabAmount" min="1" placeholder="10"></label>
                                         <label>How many<input type="number" name="slabCount" min="1" placeholder="20"></label>
                                         <label>Min bill &#8377;<input type="number" name="slabMin" min="0" placeholder="100"></label>
                                     </div>
                                 </div>
                                 <button type="button" class="btn btn-outline" onclick="rwAddSlab()">&#10133; Add prize</button>
                                 <p class="hint" id="rwBudget"></p>
-                                <div class="form-group" style="max-width:220px;margin-top:.6rem"><label for="rwWin">Winning chance % (optional)</label>
-                                    <input type="number" id="rwWin" name="winPercent" min="1" max="100" placeholder="40"></div>
+                                <div class="form-group" style="max-width:260px;margin-top:.6rem"><label for="rwOutOf">Out of how many customers?</label>
+                                    <input type="number" id="rwOutOf" name="outOf" min="1" placeholder="100">
+                                    <small class="hint" id="rwOutHint">The prizes are mixed at random among this many customers (who reach the minimum bill); the others see &ldquo;Better luck next time&rdquo;.</small></div>
+                                <details style="margin-top:.4rem"><summary class="hint" style="cursor:pointer;margin:0">Or use a fixed winning chance</summary>
+                                <div class="form-group" style="max-width:220px;margin-top:.4rem"><label for="rwWin">Winning chance % (used only when the box above is empty)</label>
+                                    <input type="number" id="rwWin" name="winPercent" min="1" max="100" placeholder="40"></div></details>
                             </div>
                             <div id="rwOffer" hidden>
                                 <p class="hint">Every scratch shows one of these, picked at random.</p>
@@ -849,6 +865,13 @@
                                 </div>
                                 <button type="button" class="btn btn-outline" onclick="rwAddOffer()">&#10133; Add offer</button>
                             </div>
+                            <div class="form-group" style="max-width:360px;margin-top:.8rem"><label for="rwEndDay">Stop automatically</label>
+                                <div class="rw-ends">
+                                    <select id="rwEndDay" aria-label="Stop on which day"></select>
+                                    <select id="rwEndTime" aria-label="Stop at what time" disabled></select>
+                                </div>
+                                <input type="hidden" name="endsAt" id="rwEnds">
+                                <small class="hint" id="rwEndHint">For a one-day offer, pick Today and your closing time.</small></div>
                             <button type="submit" class="btn btn-primary" style="margin-top:1rem">Start scratch card</button>
                         </form>
                     </details>
@@ -1163,8 +1186,41 @@ function rwAddSlab() {
     if (rows.children.length >= 10) return;
     var row = rows.children[0].cloneNode(true);
     row.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+    row.querySelector('select').selectedIndex = 0;
     rows.appendChild(row);
 }
+/* "Stop automatically": day + time dropdowns fill the hidden endsAt (yyyy-MM-ddTHH:mm, the shop's local time). */
+(function () {
+    var day = document.getElementById('rwEndDay'), time = document.getElementById('rwEndTime');
+    if (!day) return;
+    var hidden = document.getElementById('rwEnds'), hint = document.getElementById('rwEndHint');
+    var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function label12(h, m) { return ((h % 12) || 12) + ':' + pad(m) + (h < 12 ? ' AM' : ' PM'); }
+    day.add(new Option("Don't stop automatically", ''));
+    for (var i = 0; i < 8; i++) {
+        var d = new Date(); d.setDate(d.getDate() + i);
+        var name = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DOW[d.getDay()];
+        day.add(new Option(name + ', ' + d.getDate() + ' ' + MON[d.getMonth()], ymd(d)));
+    }
+    for (var h = 0; h < 24; h++) for (var m = 0; m < 60; m += 30) time.add(new Option(label12(h, m), pad(h) + ':' + pad(m)));
+    time.add(new Option('11:59 PM (midnight)', '23:59'));
+    time.value = '23:00';
+    function update() {
+        var on = !!day.value;
+        time.disabled = !on;
+        hidden.value = on ? day.value + 'T' + time.value : '';
+        if (!on) { hint.textContent = 'For a one-day offer, pick Today and your closing time.'; return; }
+        var past = new Date(day.value + 'T' + time.value) <= new Date();
+        hint.textContent = past ? 'This time has already passed. Pick a later time.'
+            : 'The scratch card stops by itself on ' + day.options[day.selectedIndex].text + ' at ' + time.options[time.selectedIndex].text + '.';
+    }
+    day.addEventListener('change', update);
+    time.addEventListener('change', update);
+    update();
+})();
 function rwAddOffer() {
     var rows = document.getElementById('offerRows');
     if (rows.children.length >= 10) return;
@@ -1176,13 +1232,31 @@ function rwAddOffer() {
 (function () {
     var rows = document.getElementById('slabRows');
     if (!rows) return;
-    rows.addEventListener('input', function () {
-        var total = 0;
+    function sum() {
+        var total = 0, prizes = 0;
         rows.querySelectorAll('.rw-slab').forEach(function (r) {
-            total += (+r.querySelector('[name=slabAmount]').value || 0) * (+r.querySelector('[name=slabCount]').value || 0);
+            var v = +r.querySelector('[name=slabAmount]').value || 0, n = +r.querySelector('[name=slabCount]').value || 0;
+            var pct = r.querySelector('[name=slabUnit]').value === 'PCT';
+            var a = r.querySelector('[name=slabAmount]');
+            a.max = pct ? 100 : '';
+            a.placeholder = pct ? '5' : '10';
+            if (v) prizes += n;
+            if (!pct) total += v * n;
         });
-        document.getElementById('rwBudget').innerHTML = total ? 'Total budget: <b>₹' + total + '</b>' : '';
-    });
+        var parts = [];
+        if (prizes) parts.push('Total prizes: <b>' + prizes + '</b>');
+        if (total) parts.push('Rupee budget: <b>₹' + total + '</b>');
+        document.getElementById('rwBudget').innerHTML = parts.join(' · ');
+        var out = +document.getElementById('rwOutOf').value || 0;
+        document.getElementById('rwOutOf').min = prizes || 1;
+        document.getElementById('rwOutHint').innerHTML = out && prizes
+            ? (out < prizes ? 'Must be at least ' + prizes + ' (the number of prizes).'
+                            : '<b>' + prizes + ' winners</b> mixed at random among <b>' + out + ' customers</b>, about 1 in ' + (Math.round(out / prizes * 10) / 10) + ' wins. The other ' + (out - prizes) + ' see “Better luck next time”.')
+            : 'The prizes are mixed at random among this many customers (who reach the minimum bill); the others see “Better luck next time”.';
+    }
+    rows.addEventListener('input', sum);
+    rows.addEventListener('change', sum);
+    document.getElementById('rwOutOf').addEventListener('input', sum);
 })();
 
 /* ── Optional photo. wa.me links carry text only, so the photo goes as a link to a public

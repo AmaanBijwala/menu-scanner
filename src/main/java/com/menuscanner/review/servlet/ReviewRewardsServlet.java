@@ -285,7 +285,10 @@ public class ReviewRewardsServlet extends HttpServlet {
                 play = new ReviewScratchCampaign.Play();
                 play.setWon(true);
                 play.setCode("PREVIEW");
-                if (c.isAmountMode()) play.setAmount(c.getSlabs().isEmpty() ? 10 : c.getSlabs().get(0).getAmount());
+                if (c.isAmountMode()) {
+                    play.setAmount(c.getSlabs().isEmpty() ? 10 : c.getSlabs().get(0).getAmount());
+                    play.setPercent(!c.getSlabs().isEmpty() && c.getSlabs().get(0).isPercent());
+                }
                 else play.setOfferText(c.getOffers().get(0));
             } else {
                 play = rewardsDAO.play(scanner.getId(), c.getId(), phone, bill);

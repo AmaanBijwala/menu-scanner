@@ -301,3 +301,15 @@ ALTER TABLE review_scanners ADD COLUMN IF NOT EXISTS upi_id VARCHAR(64);
 ALTER TABLE review_clicks DROP CONSTRAINT IF EXISTS chk_review_clicks_platform;
 ALTER TABLE review_clicks ADD CONSTRAINT chk_review_clicks_platform
     CHECK (platform IN ('GOOGLE', 'INSTAGRAM', 'FACEBOOK', 'WHATSAPP', 'YOUTUBE', 'SWIGGY', 'ZOMATO', 'OWNLY', 'CHAT', 'WIFI', 'CALL', 'PAY'));
+
+-- ── 19. Scratch card: % off prizes + an end time ────────────────────────────
+-- A slab can give a percent off the bill ("10% off × 10, min bill ₹400") instead of rupees off;
+-- the win row keeps the same flag so its prize text stays right. ends_at (IST wall clock, optional)
+-- stops a one-day campaign by itself: after it, the scan page shows no scratch card.
+ALTER TABLE review_scratch_slabs ADD COLUMN IF NOT EXISTS percent BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE review_scratch_plays ADD COLUMN IF NOT EXISTS percent BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE review_scratch_campaigns ADD COLUMN IF NOT EXISTS ends_at TIMESTAMP;
+-- "30 prizes among 100 customers": out_of = how many eligible customers the prizes are spread over.
+-- Each eligible scratch wins with chance (prizes left) / (customers left), like shuffling the winners
+-- into the queue, so wins and "Better luck next time" come mixed. NULL = use win_percent (old campaigns).
+ALTER TABLE review_scratch_campaigns ADD COLUMN IF NOT EXISTS out_of INT CHECK (out_of IS NULL OR out_of > 0);

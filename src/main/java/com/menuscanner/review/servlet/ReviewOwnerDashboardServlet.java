@@ -404,17 +404,23 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                 List<ReviewScratchCampaign.Slab> slabs = new ArrayList<>();
                 List<String> offers = new ArrayList<>();
                 if (ReviewScratchCampaign.AMOUNT.equals(mode)) {
-                    String[] amounts = req.getParameterValues("slabAmount"), counts = req.getParameterValues("slabCount"), mins = req.getParameterValues("slabMin");
+                    String[] amounts = req.getParameterValues("slabAmount"), counts = req.getParameterValues("slabCount"),
+                             mins = req.getParameterValues("slabMin"), units = req.getParameterValues("slabUnit");
                     for (int i = 0; amounts != null && i < amounts.length; i++) {
                         if (trim(amounts[i]).isEmpty()) continue;
+                        boolean pct = units != null && i < units.length && "PCT".equals(units[i]);
                         int a = parseInt(amounts[i], -1);
                         int n = counts != null && i < counts.length ? parseInt(counts[i], -1) : -1;
                         int min = mins != null && i < mins.length && !trim(mins[i]).isEmpty() ? parseInt(mins[i], -1) : 0;
-                        if (a < 1 || a > 100_000 || n < 1 || n > 10_000 || min < 0 || min > 1_000_000) {
-                            resp.sendRedirect(back + "&rwError=" + encode("Check slab " + (i + 1) + ": amount, how many times and minimum bill."));
+                        if (pct && (a < 1 || a > 100)) {
+                            resp.sendRedirect(back + "&rwError=" + encode("Check prize " + (i + 1) + ": % off must be between 1 and 100."));
                             return;
                         }
-                        slabs.add(new ReviewScratchCampaign.Slab(a, min, n));
+                        if (a < 1 || a > 100_000 || n < 1 || n > 10_000 || min < 0 || min > 1_000_000) {
+                            resp.sendRedirect(back + "&rwError=" + encode("Check prize " + (i + 1) + ": amount, how many times and minimum bill."));
+                            return;
+                        }
+                        slabs.add(new ReviewScratchCampaign.Slab(a, pct, min, n));
                     }
                     if (slabs.isEmpty() || slabs.size() > 10) { resp.sendRedirect(back + "&rwError=" + encode("Add 1 to 10 prize slabs.")); return; }
                 } else {
@@ -427,8 +433,38 @@ public class ReviewOwnerDashboardServlet extends HttpServlet {
                     }
                     if (offers.isEmpty() || offers.size() > 10) { resp.sendRedirect(back + "&rwError=" + encode("Add 1 to 10 offers.")); return; }
                 }
-                rewardsDAO.startCampaign(id, mode, win, slabs, offers);
-                resp.sendRedirect(back + "&rwOk=" + encode("Scratch card is live! Customers can play from now."));
+                // Optional end time from <input type="datetime-local">, read as IST wall clock like every timestamp here.
+                java.time.LocalDateTime endsAt = null;
+                String endRaw = trim(req.getParameter("endsAt"));
+                if (!endRaw.isEmpty()) {
+                    try {
+                        endsAt = java.time.LocalDateTime.parse(endRaw);
+                    } catch (DateTimeParseException e) {
+                        resp.sendRedirect(back + "&rwError=" + encode("Pick a valid end date and time."));
+                        return;
+                    }
+                    java.time.LocalDateTime nowIst = java.time.LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
+                    if (!endsAt.isAfter(nowIst.plusMinutes(5)) || endsAt.isAfter(nowIst.plusDays(90))) {
+                        resp.sendRedirect(back + "&rwError=" + encode("The end time must be later today or within the next 90 days."));
+                        return;
+                    }
+                }
+                // "Spread the prizes over X customers" (AMOUNT mode). When given, it replaces the win chance.
+                Integer outOf = null;
+                String outRaw = trim(req.getParameter("outOf"));
+                if (ReviewScratchCampaign.AMOUNT.equals(mode) && !outRaw.isEmpty()) {
+                    int total = 0;
+                    for (ReviewScratchCampaign.Slab sl : slabs) total += sl.getTotalCount();
+                    outOf = parseInt(outRaw, -1);
+                    if (outOf < total || outOf > 1_000_000) {
+                        resp.sendRedirect(back + "&rwError=" + encode("\"Out of how many customers\" must be at least the number of prizes (" + total + ")."));
+                        return;
+                    }
+                }
+                rewardsDAO.startCampaign(id, mode, win, outOf, endsAt, slabs, offers);
+                String until = endsAt == null ? "" : " It stops by itself on "
+                        + endsAt.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM, hh:mm a")) + ".";
+                resp.sendRedirect(back + "&rwOk=" + encode("Scratch card is live! Customers can play from now." + until));
             }
             case "rwStopScratch" -> {
                 rewardsDAO.stopCampaign(id);

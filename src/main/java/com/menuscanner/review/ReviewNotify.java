@@ -60,9 +60,14 @@ public final class ReviewNotify {
                 + " at " + s.getBusinessName() + " (code " + play.getCode() + ")");
         if (play.getBillAmount() != null) body.append("\nBill ₹").append(play.getBillAmount());
         if (campaignAfter != null && campaignAfter.isAmountMode()) {
-            body.append(play.getBillAmount() != null ? " · " : "\n")
-                .append("₹").append(campaignAfter.getBudgetLeft()).append(" of ₹")
-                .append(campaignAfter.getBudgetTotal()).append(" budget left");
+            body.append(play.getBillAmount() != null ? " · " : "\n");
+            if (campaignAfter.isHasPercent()) {
+                body.append(campaignAfter.getPrizesLeft()).append(" of ")
+                    .append(campaignAfter.getPrizesTotal()).append(" prizes left");
+            } else {
+                body.append("₹").append(campaignAfter.getBudgetLeft()).append(" of ₹")
+                    .append(campaignAfter.getBudgetTotal()).append(" budget left");
+            }
         }
         PushSender.toStickerOwner(s.getId(), "scratch", "Scratch card win 🎁", body.toString(), "scratch", Map.of());
     }

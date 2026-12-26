@@ -372,7 +372,8 @@ public class ReviewRewardsDAO {
     // ── Scratch card ────────────────────────────────────────────────────────
 
     public ReviewScratchCampaign activeCampaign(long scannerId) throws SQLException {
-        String sql = "SELECT * FROM review_scratch_campaigns WHERE scanner_id = ? AND active";
+        String sql = "SELECT *, (ends_at IS NOT NULL AND ends_at <= " + NOW_IST + ") AS is_ended " +
+                     "FROM review_scratch_campaigns WHERE scanner_id = ? AND active";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, scannerId);
@@ -383,9 +384,14 @@ public class ReviewRewardsDAO {
                 c.setScannerId(scannerId);
                 c.setMode(rs.getString("mode"));
                 c.setWinPercent(rs.getInt("win_percent"));
+                int outOf = rs.getInt("out_of");
+                c.setOutOf(rs.wasNull() ? null : outOf);
                 c.setActive(true);
                 c.setCreatedAt(rs.getTimestamp("created_at"));
+                c.setEndsAt(rs.getTimestamp("ends_at"));
+                c.setEnded(rs.getBoolean("is_ended"));
                 loadDetails(conn, c);
+                if (c.getOutOf() != null) c.setEligiblePlayed(eligiblePlays(conn, c));
                 return c;
             }
         }
@@ -393,13 +399,14 @@ public class ReviewRewardsDAO {
 
     private void loadDetails(Connection conn, ReviewScratchCampaign c) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT * FROM review_scratch_slabs WHERE campaign_id = ? ORDER BY amount, id")) {
+                "SELECT * FROM review_scratch_slabs WHERE campaign_id = ? ORDER BY percent, amount, id")) {
             ps.setLong(1, c.getId());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Slab s = new Slab();
                     s.setId(rs.getLong("id"));
                     s.setAmount(rs.getInt("amount"));
+                    s.setPercent(rs.getBoolean("percent"));
                     s.setMinBill(rs.getInt("min_bill"));
                     s.setTotalCount(rs.getInt("total_count"));
                     s.setRemaining(rs.getInt("remaining"));
@@ -416,32 +423,48 @@ public class ReviewRewardsDAO {
         }
     }
 
-    /** Ends the current campaign (if any) and starts this one. */
-    public void startCampaign(long scannerId, String mode, int winPercent, List<Slab> slabs, List<String> offers)
-            throws SQLException {
+    /** Scratches in this campaign whose bill reached the lowest minimum bill (the "X customers" so far). */
+    private int eligiblePlays(Connection conn, ReviewScratchCampaign c) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT COUNT(*) FROM review_scratch_plays WHERE campaign_id = ? AND bill_amount >= ?")) {
+            ps.setLong(1, c.getId());
+            ps.setInt(2, c.getLowestMinBill());
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    /** Ends the current campaign (if any) and starts this one. outOf and endsAt (IST wall clock) may be null. */
+    public void startCampaign(long scannerId, String mode, int winPercent, Integer outOf, java.time.LocalDateTime endsAt,
+                              List<Slab> slabs, List<String> offers) throws SQLException {
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
                 endActive(conn, scannerId);
                 long id;
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO review_scratch_campaigns (scanner_id, mode, win_percent) VALUES (?, ?, ?) RETURNING id")) {
+                        "INSERT INTO review_scratch_campaigns (scanner_id, mode, win_percent, ends_at, out_of) VALUES (?, ?, ?, ?, ?) RETURNING id")) {
                     ps.setLong(1, scannerId);
                     ps.setString(2, mode);
                     ps.setInt(3, winPercent);
+                    if (endsAt == null) ps.setNull(4, Types.TIMESTAMP); else ps.setObject(4, endsAt);
+                    if (outOf == null) ps.setNull(5, Types.INTEGER); else ps.setInt(5, outOf);
                     try (ResultSet rs = ps.executeQuery()) {
                         rs.next();
                         id = rs.getLong(1);
                     }
                 }
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO review_scratch_slabs (campaign_id, amount, min_bill, total_count, remaining) VALUES (?, ?, ?, ?, ?)")) {
+                        "INSERT INTO review_scratch_slabs (campaign_id, amount, percent, min_bill, total_count, remaining) VALUES (?, ?, ?, ?, ?, ?)")) {
                     for (Slab s : slabs) {
                         ps.setLong(1, id);
                         ps.setInt(2, s.getAmount());
-                        ps.setInt(3, s.getMinBill());
-                        ps.setInt(4, s.getTotalCount());
+                        ps.setBoolean(3, s.isPercent());
+                        ps.setInt(4, s.getMinBill());
                         ps.setInt(5, s.getTotalCount());
+                        ps.setInt(6, s.getTotalCount());
                         ps.addBatch();
                     }
                     if (!slabs.isEmpty()) ps.executeBatch();
@@ -513,7 +536,8 @@ public class ReviewRewardsDAO {
             try {
                 ReviewScratchCampaign c;
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT * FROM review_scratch_campaigns WHERE id = ? AND scanner_id = ? AND active FOR UPDATE")) {
+                        "SELECT * FROM review_scratch_campaigns WHERE id = ? AND scanner_id = ? AND active " +
+                        "AND (ends_at IS NULL OR ends_at > " + NOW_IST + ") FOR UPDATE")) {
                     ps.setLong(1, campaignId);
                     ps.setLong(2, scannerId);
                     try (ResultSet rs = ps.executeQuery()) {
@@ -522,6 +546,8 @@ public class ReviewRewardsDAO {
                         c.setId(campaignId);
                         c.setMode(rs.getString("mode"));
                         c.setWinPercent(rs.getInt("win_percent"));
+                        int outOf = rs.getInt("out_of");
+                        c.setOutOf(rs.wasNull() ? null : outOf);
                     }
                 }
                 Play existing = todaysPlay(conn, scannerId, phone);
@@ -541,7 +567,23 @@ public class ReviewRewardsDAO {
                             pool += s.getRemaining();
                         }
                     }
-                    if (pool > 0 && RANDOM.nextInt(100) < c.getWinPercent()) {
+                    boolean lucky;
+                    if (c.getOutOf() != null) {
+                        // Prizes spread over X eligible customers: win chance = prizes left / customers left,
+                        // as if the winners were shuffled into the queue. Once more than X come, the rest
+                        // of the prizes go to the next eligible customers. The campaign row is locked, so
+                        // two scratches never read the same count.
+                        lucky = false;
+                        if (pool > 0 && bill != null && bill >= c.getLowestMinBill()) {
+                            int left = 0;
+                            for (Slab s : c.getSlabs()) left += s.getRemaining();
+                            int customersLeft = Math.max(c.getOutOf() - eligiblePlays(conn, c), 1);
+                            lucky = RANDOM.nextInt(customersLeft) < left;
+                        }
+                    } else {
+                        lucky = RANDOM.nextInt(100) < c.getWinPercent();
+                    }
+                    if (pool > 0 && lucky) {
                         int pick = RANDOM.nextInt(pool);
                         for (Slab s : eligible) {
                             pick -= s.getRemaining();
@@ -558,6 +600,7 @@ public class ReviewRewardsDAO {
                     if (prize != null) {
                         p.setWon(true);
                         p.setAmount(prize.getAmount());
+                        p.setPercent(prize.isPercent());
                     }
                 } else if (!c.getOffers().isEmpty()) {
                     p.setWon(true);
@@ -565,8 +608,8 @@ public class ReviewRewardsDAO {
                 }
                 if (p.isWon()) p.setCode(uniquePlayCode(conn));
 
-                String sql = "INSERT INTO review_scratch_plays (scanner_id, campaign_id, phone, played_on, bill_amount, won, slab_id, amount, offer_text, code) " +
-                             "VALUES (?, ?, ?, " + TODAY_IST + ", ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
+                String sql = "INSERT INTO review_scratch_plays (scanner_id, campaign_id, phone, played_on, bill_amount, won, slab_id, amount, percent, offer_text, code) " +
+                             "VALUES (?, ?, ?, " + TODAY_IST + ", ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
                     ps.setLong(1, scannerId);
                     ps.setLong(2, campaignId);
@@ -575,8 +618,9 @@ public class ReviewRewardsDAO {
                     ps.setBoolean(5, p.isWon());
                     if (prize == null) ps.setNull(6, Types.BIGINT); else ps.setLong(6, prize.getId());
                     if (p.getAmount() == null) ps.setNull(7, Types.INTEGER); else ps.setInt(7, p.getAmount());
-                    ps.setString(8, p.getOfferText());
-                    ps.setString(9, p.getCode());
+                    ps.setBoolean(8, p.isPercent());
+                    ps.setString(9, p.getOfferText());
+                    ps.setString(10, p.getCode());
                     try (ResultSet rs = ps.executeQuery()) {
                         rs.next();
                         p.setId(rs.getLong(1));
@@ -684,6 +728,7 @@ public class ReviewRewardsDAO {
         p.setWon(rs.getBoolean("won"));
         int amount = rs.getInt("amount");
         p.setAmount(rs.wasNull() ? null : amount);
+        p.setPercent(rs.getBoolean("percent"));
         p.setOfferText(rs.getString("offer_text"));
         p.setCode(rs.getString("code"));
         p.setRedeemedAt(rs.getTimestamp("redeemed_at"));
